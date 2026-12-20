@@ -2,7 +2,7 @@
 
 ![Renk Blokları](assets/cover.png)
 
-[Türkçe](#türkçe) · [English](#english)
+[Türkçe](#türkçe) · [English](#english) · Oyuncu tanıtımı: [ABOUT.tr.md](ABOUT.tr.md) · [ABOUT.en.md](ABOUT.en.md)
 
 ## Türkçe
 
