@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a0d14">
+<title>Renk Blokları</title>
+<link rel="icon" href="assets/icon-64.png">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/boot.js"></script>
+<script src="js/core.js" defer></script>
+<script src="js/levels.js" defer></script>
+<script src="js/levels-cal.js" defer></script>
+<script src="js/render.js" defer></script>
+<script src="js/audio.js" defer></script>
+<script src="js/net.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<div id="app" class="app" data-screen="loading">
+  <canvas id="stage" aria-label="Oyun tahtası" data-i18n-attr="aria-label:title"></canvas>
+
+  <!-- Oyun içi üst ve alt çubuklar -->
+  <header id="hud" class="hud" hidden>
+    <div class="hud-row">
+      <button id="btn-pause" class="icon-btn" aria-label="Duraklat" data-i18n-attr="aria-label:hud.pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+      <div class="hud-title"><b id="hud-title"></b><small id="hud-sub"></small></div>
+      <div class="moves" aria-live="polite"><span id="hud-moves">0</span><small data-i18n="hud.moves">Hamle</small></div>
+    </div>
+    <div class="hud-row">
+      <div class="scorebox">
+        <div class="score-line"><small data-i18n="hud.score">Puan</small><b id="hud-score">0</b></div>
+        <div class="starbar" id="starbar"><i id="starfill"></i><span class="st s1">★</span><span class="st s2">★</span><span class="st s3">★</span></div>
+      </div>
+      <ul id="hud-goals" class="goals" aria-label="Hedefler" data-i18n-attr="aria-label:goals.title"></ul>
+    </div>
+    <div id="duel-bar" class="duel-bar" hidden>
+      <div class="duel-p" id="duel-p1"><span></span><b>0</b></div>
+      <div class="duel-p" id="duel-p2"><span></span><b>0</b></div>
+    </div>
+    <div id="race-bar" class="race-bar" hidden></div>
+  </header>
+  <footer id="hud-bottom" class="hud-bottom" hidden>
+    <button id="btn-hint" class="pill-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.6 10.8c.4.3.6.8.6 1.2v1h6v-1c0-.4.2-.9.6-1.2A6 6 0 0 0 12 3zM9.5 19h5v1a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2z"/></svg><span data-i18n="hud.hint">İpucu</span></button>
+    <p id="hud-status" class="hud-status" aria-live="polite"></p>
+  </footer>
+
+  <!-- Ana menü -->
+  <section id="scr-menu" class="screen" hidden>
+    <div class="menu-head">
+      <div class="logo" aria-hidden="true"><canvas id="logo-blocks" width="240" height="64"></canvas></div>
+      <h1 data-i18n="title">Renk Blokları</h1>
+      <p class="tagline" data-i18n="tagline"></p>
+    </div>
+    <div class="player-chip">
+      <img id="me-avatar" src="assets/avatar.png" alt="" width="44" height="44">
+      <div class="who"><b id="me-name"></b><small id="me-stars"></small></div>
+      <button id="btn-name" class="link-btn" data-i18n="menu.setName" hidden>Adını yaz</button>
+      <button id="btn-signin" class="link-btn" data-i18n="menu.signIn" hidden>Giriş yap</button>
+    </div>
+    <nav class="menu-grid">
+      <button class="menu-card big" id="go-campaign"><span class="mc-icon ic-campaign"></span><b data-i18n="menu.campaign">Kampanya</b><small id="campaign-sub"></small></button>
+      <button class="menu-card" id="go-endless"><span class="mc-icon ic-endless"></span><b data-i18n="menu.endless">Sonsuz</b><small data-i18n="menu.endlessSub"></small></button>
+      <button class="menu-card" id="go-daily"><span class="mc-icon ic-daily"></span><b data-i18n="menu.daily">Günlük</b><small id="daily-sub" data-i18n="menu.dailySub"></small></button>
+      <button class="menu-card" id="go-versus"><span class="mc-icon ic-versus"></span><b data-i18n="menu.versus">İki oyuncu</b><small data-i18n="menu.versusSub"></small></button>
+    </nav>
+    <nav class="menu-row">
+      <button class="pill-btn" id="go-scores" data-i18n="menu.scores">Skorlar</button>
+      <button class="pill-btn" id="go-ach" data-i18n="menu.achievements">Başarımlar</button>
+      <button class="pill-btn" id="go-help" data-i18n="menu.help">Nasıl oynanır</button>
+      <button class="pill-btn" id="go-settings" data-i18n="menu.settings">Ayarlar</button>
+    </nav>
+  </section>
+
+  <!-- Kampanya haritası -->
+  <section id="scr-map" class="screen" hidden>
+    <div class="screen-head"><button class="icon-btn back" data-back aria-label="Geri" data-i18n-attr="aria-label:menu.back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-i18n="map.title">Kampanya</h2><span id="map-total" class="badge"></span></div>
+    <div id="map-chapters" class="chapters"></div>
+  </section>
+
+  <!-- Skorlar -->
+  <section id="scr-scores" class="screen" hidden>
+    <div class="screen-head"><button class="icon-btn back" data-back aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-i18n="scores.title">Skorlar</h2></div>
+    <div class="tabs" role="tablist" id="score-tabs">
+      <button role="tab" data-board="endless" data-i18n="scores.endless">Sonsuz</button>
+      <button role="tab" data-board="daily" data-i18n="scores.daily">Günlük</button>
+      <button role="tab" data-board="stars" data-i18n="scores.stars">Yıldız</button>
+      <button role="tab" data-board="race-wins" data-i18n="scores.raceWins">Yarış</button>
+    </div>
+    <ol id="score-list" class="score-list"></ol>
+    <p id="score-note" class="hint"></p>
+  </section>
+
+  <!-- Başarımlar -->
+  <section id="scr-ach" class="screen" hidden>
+    <div class="screen-head"><button class="icon-btn back" data-back aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-i18n="ach.title">Başarımlar</h2><span id="ach-count" class="badge"></span></div>
+    <ul id="ach-list" class="ach-list"></ul>
+  </section>
+
+  <!-- Nasıl oynanır -->
+  <section id="scr-help" class="screen" hidden>
+    <div class="screen-head"><button class="icon-btn back" data-back aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-i18n="help.title">Nasıl oynanır</h2></div>
+    <div class="help">
+      <article class="card"><h3 data-i18n="help.mixTitle"></h3><div class="eqs" id="help-mix"></div><p data-i18n="help.mixText"></p></article>
+      <article class="card"><h3 data-i18n="help.whiteTitle"></h3><div class="eqs" id="help-white"></div><p data-i18n="help.whiteText"></p></article>
+      <article class="card"><h3 data-i18n="help.burstTitle"></h3><p data-i18n="help.burstText"></p></article>
+      <article class="card"><h3 data-i18n="help.specialTitle"></h3>
+        <div class="legend"><span data-swatch="line"></span><p data-i18n="help.line"></p></div>
+        <div class="legend"><span data-swatch="bomb"></span><p data-i18n="help.bomb"></p></div>
+        <div class="legend"><span data-swatch="prism"></span><p data-i18n="help.prismText"></p></div>
+      </article>
+      <article class="card"><h3 data-i18n="help.obstaclesTitle"></h3>
+        <div class="legend"><span data-swatch="ice"></span><p data-i18n="help.iceText"></p></div>
+        <div class="legend"><span data-swatch="stone"></span><p data-i18n="help.stoneText"></p></div>
+        <div class="legend"><span data-swatch="gem"></span><p data-i18n="help.gemText"></p></div>
+      </article>
+      <article class="card"><h3 data-i18n="help.modesTitle"></h3><p data-i18n="help.modesText"></p></article>
+      <article class="card"><h3 data-i18n="help.keysTitle"></h3><p data-i18n="help.keysText"></p></article>
+    </div>
+  </section>
+
+  <!-- Ayarlar -->
+  <section id="scr-settings" class="screen" hidden>
+    <div class="screen-head"><button class="icon-btn back" data-back aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-i18n="settings.title">Ayarlar</h2></div>
+    <div class="card settings">
+      <label class="set-row"><span data-i18n="menu.language">Dil</span><select id="set-lang"></select></label>
+      <label class="set-row"><span data-i18n="settings.sound">Ses</span><input type="checkbox" id="set-sound" class="switch"></label>
+      <label class="set-row"><span data-i18n="settings.music">Müzik</span><input type="checkbox" id="set-music" class="switch"></label>
+      <label class="set-row"><span data-i18n="settings.volume">Ses düzeyi</span><input type="range" id="set-volume" min="0" max="100" step="5"></label>
+      <label class="set-row"><span><span data-i18n="settings.shapes">Şekiller</span><small data-i18n="settings.shapesHint"></small></span><input type="checkbox" id="set-shapes" class="switch"></label>
+      <label class="set-row"><span data-i18n="settings.motion">Hareket</span>
+        <select id="set-motion"><option value="auto" data-i18n="settings.motionAuto"></option><option value="reduced" data-i18n="settings.motionReduced"></option><option value="full" data-i18n="settings.motionFull"></option></select></label>
+      <label class="set-row"><span data-i18n="settings.vibrate">Titreşim</span><input type="checkbox" id="set-vibrate" class="switch"></label>
+      <label class="set-row"><span data-i18n="settings.autoHint">İpucu</span><input type="checkbox" id="set-hint" class="switch"></label>
+      <div class="set-actions">
+        <button class="pill-btn" id="btn-fullscreen" data-i18n="settings.fullscreen">Tam ekran</button>
+        <button class="pill-btn danger" id="btn-reset" data-i18n="settings.reset">Sıfırla</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- İki oyuncu -->
+  <section id="scr-versus" class="screen" hidden>
+    <div class="screen-head"><button class="icon-btn back" data-back aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 data-i18n="versus.title">İki oyuncu</h2></div>
+    <article class="card">
+      <h3 data-i18n="versus.duel">Düello</h3>
+      <p id="duel-text" class="hint"></p>
+      <div class="two">
+        <label><small data-i18n="versus.p1"></small><input id="duel-n1" maxlength="16" autocomplete="off"></label>
+        <label><small data-i18n="versus.p2"></small><input id="duel-n2" maxlength="16" autocomplete="off"></label>
+      </div>
+      <button class="pill-btn primary" id="btn-duel" data-i18n="versus.start">Başlat</button>
+    </article>
+    <article class="card">
+      <h3 data-i18n="versus.race">Çevrimiçi yarış</h3>
+      <p class="hint" data-i18n="versus.raceText"></p>
+      <div class="btn-row">
+        <button class="pill-btn primary" id="btn-quick" data-i18n="versus.quick">Hızlı eşleş</button>
+        <button class="pill-btn" id="btn-create" data-i18n="versus.create">Oda kur</button>
+        <button class="pill-btn" id="btn-lobby" data-i18n="versus.lobby" hidden>Oda listesi</button>
+      </div>
+      <form id="join-form" class="join">
+        <label><small data-i18n="versus.codeLabel">Kod</small><input id="join-code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <button class="pill-btn" type="submit" data-i18n="versus.join">Katıl</button>
+      </form>
+    </article>
+  </section>
+
+  <!-- Yarış odası -->
+  <section id="scr-room" class="screen" hidden>
+    <div class="screen-head"><h2 data-i18n="room.title">Yarış odası</h2><span id="room-code" class="badge mono"></span></div>
+    <article class="card">
+      <ul id="room-players" class="room-players"></ul>
+      <p id="room-status" class="hint" aria-live="polite"></p>
+      <p id="room-local" class="hint small" data-i18n="room.localNote" hidden></p>
+      <div class="btn-row">
+        <button class="pill-btn" id="btn-ready" data-i18n="room.ready">Hazırım</button>
+        <button class="pill-btn primary" id="btn-race-start" data-i18n="room.start" hidden>Başlat</button>
+        <button class="pill-btn" id="btn-room-leave" data-i18n="room.leave">Çık</button>
+      </div>
+    </article>
+  </section>
+
+  <!-- Modal pencere -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div id="modal-actions" class="btn-row"></div>
+    </div>
+  </div>
+  <div id="countdown" class="countdown" hidden></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="loading" class="loading"><div class="spinner"></div></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://game.cayadev.com/schema/cayagame-1.json",
+  "format": 1,
+  "id": "renk-bloklari",
+  "version": "1.0.0",
+  "name": { "tr": "Renk Blokları", "en": "Color Blocks" },
+  "summary": {
+    "tr": "Komşu blokların renklerini karıştır, dörtlü grupları patlat, zincirleri başlat. 40 seviye, sonsuz kip, günlük bulmaca ve çevrimiçi yarış.",
+    "en": "Mix the colors of neighbouring blocks, burst groups of four and start chains. 40 levels, endless mode, a daily puzzle and online races."
+  },
+  "descriptionFiles": { "tr": "docs/description.tr.md", "en": "docs/description.en.md" },
+  "genre": { "tr": "Bulmaca", "en": "Puzzle" },
+  "tags": ["bulmaca", "renk", "zincir", "tek kişilik", "çok oyunculu", "günlük"],
+  "languages": { "default": "tr", "supported": ["tr", "en"], "files": "locales/{lang}.json" },
+  "root": ".",
+  "entry": "index.html",
+  "multiplayer": {
+    "mode": "optional",
+    "minPlayers": 2,
+    "maxPlayers": 4,
+    "publicRooms": true,
+    "privateRooms": true,
+    "quickJoin": true,
+    "lobby": "hub",
+    "chat": true,
+    "spectators": false,
+    "lateJoin": false,
+    "modes": [{ "id": "race", "name": { "tr": "Yarış", "en": "Race" }, "maxPlayers": 4 }]
+  },
+  "identity": { "nameField": true, "avatarField": true, "defaultAvatar": "assets/avatar.png" },
+  "leaderboards": [
+    { "id": "endless", "name": { "tr": "Sonsuz kip", "en": "Endless" }, "order": "desc", "format": "integer", "min": 0, "max": 10000000 },
+    { "id": "daily", "name": { "tr": "Günlük bulmaca", "en": "Daily puzzle" }, "order": "desc", "format": "integer", "min": 0, "max": 10000000 },
+    { "id": "stars", "name": { "tr": "Kampanya yıldızları", "en": "Campaign stars" }, "order": "desc", "format": "integer", "min": 0, "max": 120 },
+    { "id": "race-wins", "name": { "tr": "Yarış galibiyetleri", "en": "Race wins" }, "order": "desc", "format": "integer", "min": 0, "max": 100000 }
+  ],
+  "achievements": [
+    { "id": "first-mix", "name": { "tr": "İlk fırça", "en": "First brush" }, "description": { "tr": "İki bloğu karıştır.", "en": "Mix two blocks." } },
+    { "id": "first-white", "name": { "tr": "Saf ışık", "en": "Pure light" }, "description": { "tr": "Beyaz bir blok oluştur.", "en": "Make a white block." } },
+    { "id": "first-special", "name": { "tr": "Özel yapım", "en": "Custom made" }, "description": { "tr": "Bir özel blok oluştur.", "en": "Make a special block." } },
+    { "id": "chain-3", "name": { "tr": "Zincirleme", "en": "Chain reaction" }, "description": { "tr": "Tek hamlede 3 zincir yap.", "en": "Make 3 chains in one move." } },
+    { "id": "chain-5", "name": { "tr": "Renk fırtınası", "en": "Color storm" }, "description": { "tr": "Tek hamlede 5 zincir yap.", "en": "Make 5 chains in one move." }, "hidden": true },
+    { "id": "prism", "name": { "tr": "Gökkuşağı", "en": "Rainbow" }, "description": { "tr": "Bir prizma kullan.", "en": "Use a prism." } },
+    { "id": "prism-combo", "name": { "tr": "Çift prizma", "en": "Double prism" }, "description": { "tr": "İki prizmayı birbirine karıştır.", "en": "Mix two prisms together." }, "hidden": true },
+    { "id": "atelier", "name": { "tr": "Çırak", "en": "Apprentice" }, "description": { "tr": "Atölye bölümünü bitir.", "en": "Finish the Atelier chapter." } },
+    { "id": "glacier", "name": { "tr": "Buz kıran", "en": "Icebreaker" }, "description": { "tr": "Buzul bölümünü bitir.", "en": "Finish the Glacier chapter." } },
+    { "id": "quarry", "name": { "tr": "Taşçı", "en": "Stonecutter" }, "description": { "tr": "Taş Ocağı bölümünü bitir.", "en": "Finish the Quarry chapter." } },
+    { "id": "cavern", "name": { "tr": "Kristal avcısı", "en": "Crystal hunter" }, "description": { "tr": "Kristal Mağarası bölümünü bitir.", "en": "Finish the Crystal Cavern chapter." } },
+    { "id": "tower", "name": { "tr": "Kulenin efendisi", "en": "Master of the tower" }, "description": { "tr": "Prizma Kulesi bölümünü bitir.", "en": "Finish the Prism Tower chapter." } },
+    { "id": "all-stars", "name": { "tr": "Gökyüzü dolu", "en": "Full sky" }, "description": { "tr": "Bütün seviyelerde 3 yıldız al.", "en": "Get 3 stars on every level." }, "hidden": true },
+    { "id": "endless-20k", "name": { "tr": "Bitmeyen boya", "en": "Endless paint" }, "description": { "tr": "Sonsuz kipte 20.000 puan yap.", "en": "Score 20,000 points in Endless." } },
+    { "id": "daily", "name": { "tr": "Günlük alışkanlık", "en": "Daily habit" }, "description": { "tr": "Bir günlük bulmacayı bitir.", "en": "Finish a daily puzzle." } },
+    { "id": "race-win", "name": { "tr": "İlk zafer", "en": "First victory" }, "description": { "tr": "Çevrimiçi yarış kazan.", "en": "Win an online race." } },
+    { "id": "stones-100", "name": { "tr": "Taş yığını", "en": "Rock pile" }, "description": { "tr": "Toplam 100 taş kır.", "en": "Break 100 stones in total." } },
+    { "id": "gems-50", "name": { "tr": "Hazine", "en": "Treasure" }, "description": { "tr": "Toplam 50 kristal topla.", "en": "Collect 50 crystals in total." } }
+  ],
+  "cloudSave": true,
+  "media": {
+    "icon": "assets/icon.png",
+    "cover": "assets/cover.png",
+    "screenshots": ["assets/screenshot-1.png", "assets/screenshot-2.png", "assets/screenshot-3.png"],
+    "accent": "#9333ea"
+  },
+  "display": { "orientation": "any", "background": "#0a0d14" },
+  "input": ["touch", "mouse", "keyboard"],
+  "permissions": ["fullscreen"],
+  "ageRating": "everyone",
+  "credits": [{ "name": "Çağan Turgut (CaYaDev)", "role": { "tr": "Yapım", "en": "Made by" } }],
+  "license": "MIT",
+  "homepage": "https://github.com/CaYatur/CaYaGame-RenkBloklari",
+  "releaseNotes": {
+    "tr": "İlk sürüm: 40 seviyelik kampanya, sonsuz kip, günlük bulmaca, aynı cihazda düello ve 4 kişiye kadar çevrimiçi yarış.",
+    "en": "First release: a 40-level campaign, endless mode, a daily puzzle, a same-device duel and online races for up to 4 players."
+  }
+}
