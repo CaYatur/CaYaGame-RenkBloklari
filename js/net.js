@@ -24,6 +24,33 @@
         self.emit('room');
         self.syncActiveMatch();
       }),
+      sdk.on('room-sync', function () {
+        self.emit('players');
+        self.emit('progress');
+        self.syncActiveMatch();
+        self.hostCheck();
+      }),
+      sdk.on('net', function (d) {
+        if (d && d.rejoined) {
+          self.emit('players');
+          self.emit('progress');
+          self.syncActiveMatch();
+          self.hostCheck();
+        }
+      }),
+      sdk.on('player-disconnect', function (p) {
+        if (p && p.id) self.disconnected[p.id] = true;
+        self.emit('players');
+        self.hostCheck();
+      }),
+      sdk.on('player-reconnect', function (p) {
+        if (p && p.id && self.disconnected[p.id]) {
+          delete self.disconnected[p.id];
+          if (self.cb.reconnected) self.cb.reconnected(self.nameOf(p.id, p.name));
+        }
+        self.emit('players');
+        self.hostCheck();
+      }),
       sdk.on('player-join', function (p) {
         if (p && p.id && self.disconnected[p.id]) {
           delete self.disconnected[p.id];

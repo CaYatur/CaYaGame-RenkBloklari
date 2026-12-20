@@ -1,4 +1,3 @@
-
 /*!
  * CaYaGame SDK v1: game.cayadev.com oyunları için.
  * <script src="https://game.cayadev.com/sdk/v1/cayagame.js"></script>
@@ -181,12 +180,27 @@
       case 'lang': applyLang(d); emit('lang', i18n.lang); break;
       case 'player': state.player = d; emit('player', d); break;
       case 'room.joined': setRoom(d); emit('room', rooms.info); break;
+      case 'room.sync': {
+        var prevHost = room.hostId;
+        setRoom(d);
+        emit('room-sync', rooms.info);
+        if (prevHost && d.hostId && prevHost !== d.hostId) emit('host', d.hostId);
+        break;
+      }
       case 'room.player': {
         var p = d.player; var idx = -1;
         room.players.forEach(function (x, i) { if (x.id === p.id) idx = i; });
         if (d.event === 'leave') { if (idx >= 0) room.players.splice(idx, 1); emit('player-leave', p); }
-        else if (idx >= 0) { room.players[idx] = Object.assign({}, room.players[idx], p); emit(d.event === 'join' || d.event === 'reconnect' ? 'player-join' : 'player-update', room.players[idx]); }
-        else { room.players.push(p); emit('player-join', p); }
+        else if (idx >= 0) {
+          room.players[idx] = Object.assign({}, room.players[idx], p);
+          emit(d.event === 'join' || d.event === 'reconnect' ? 'player-join' : 'player-update', room.players[idx]);
+          if (d.event === 'disconnect') emit('player-disconnect', room.players[idx]);
+          else if (d.event === 'reconnect') emit('player-reconnect', room.players[idx]);
+        } else {
+          room.players.push(p);
+          emit('player-join', p);
+          if (d.event === 'reconnect') emit('player-reconnect', p);
+        }
         break;
       }
       case 'room.host': room.hostId = d.hostId; emit('host', d.hostId); break;
@@ -204,7 +218,15 @@
       case 'room.closed': case 'room.kicked': case 'room.replaced':
         room.joined = false; room.info = null; room.players = []; room.state = {}; room.hostId = null;
         emit(ev === 'room.closed' ? 'room-closed' : ev === 'room.kicked' ? 'kicked' : 'room-closed', d); break;
-      case 'net': emit('net', d); break;
+      case 'net': {
+        if (d && d.rejoined && d.room) {
+          var prevH = room.hostId;
+          setRoom(d.room);
+          if (prevH && d.room.hostId && prevH !== d.room.hostId) emit('host', d.room.hostId);
+        }
+        emit('net', d);
+        break;
+      }
       case 'visibility': emit('visibility', d); emit(d.hidden ? 'pause' : 'resume', d); break;
       default: emit(ev, d);
     }
@@ -341,7 +363,7 @@
     create: function (opts) { return call('room.create', opts || {}).then(function (v) { setRoom(v); return rooms.info; }); },
     join: function (code, opts) { return call('room.join', Object.assign({ code: code }, opts || {})).then(function (v) { setRoom(v); return rooms.info; }); },
     quickJoin: function (opts) { return call('room.quick', opts || {}).then(function (v) { setRoom(v); return rooms.info; }); },
-    leave: function () { return call('room.leave', {}).then(function () { room.joined = false; room.info = null; room.players = []; room.state = {}; }); },
+    leave: function () { return call('room.leave', {}).then(function () { room.joined = false; room.info = null; room.players = []; room.state = {}; room.hostId = null; }); },
     /** Mesaj: to = 'others' (varsayılan) | 'all' | 'host' | oyuncu kimliği | kimlik dizisi */
     send: function (data, opts) { return call('room.send', { data: data, to: opts && opts.to }); },
     /** Paylaşılan durum. Host her anahtarı; oyuncu yalnız "players.<kendi kimliği>.*" anahtarlarını yazar. */
@@ -547,5 +569,3 @@
 
   return api;
 });
-
-
