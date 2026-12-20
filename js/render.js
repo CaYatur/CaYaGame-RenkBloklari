@@ -378,7 +378,7 @@
     this.busy = true;
     var p = Promise.resolve();
     steps.forEach(function (step) { p = p.then(function () { return self.playStep(step, hooks); }); });
-    return p.then(function () { self.busy = false; self.sync(self.st.cells, false); });
+    return p.then(function () { self.busy = false; if (self.st) self.sync(self.st.cells, false); });
   };
   BoardView.prototype.playStep = function (step, hooks) {
     var self = this, red = this.reduced();

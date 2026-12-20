@@ -11,26 +11,66 @@
  */
 (function (root) {
   'use strict';
-  var RACE_MOVES = 20, RACE_TIMEOUT = 240000;
+  var RACE_MOVES = 20, RACE_TIMEOUT = 240000, DROP_GRACE = 15000;
 
   function Net(sdk, cb) {
     this.sdk = sdk; this.cb = cb || {};
-    this.round = 0; this.inMatch = false; this.finalTimer = null;
+    this.round = 0; this.inMatch = false; this.finalTimer = null; this.dropTimer = null;
+    this.disconnected = {};
     var self = this;
     this.offs = [
-      sdk.on('room', function () { self.emit('room'); }),
-      sdk.on('player-join', function () { self.emit('players'); }),
-      sdk.on('player-leave', function (p) { self.emit('players'); if (self.cb.left) self.cb.left(self.nameOf(p && p.id, p && p.name)); self.hostCheck(); }),
-      sdk.on('host', function () { self.emit('players'); self.hostCheck(); }),
+      sdk.on('room', function () {
+        self.disconnected = {};
+        self.emit('room');
+        self.syncActiveMatch();
+      }),
+      sdk.on('player-join', function (p) {
+        if (p && p.id && self.disconnected[p.id]) {
+          delete self.disconnected[p.id];
+          if (self.cb.reconnected) self.cb.reconnected(self.nameOf(p.id, p.name));
+        }
+        self.emit('players');
+      }),
+      sdk.on('player-update', function (p) {
+        if (p && p.id) {
+          if (p.connected === false) self.disconnected[p.id] = true;
+          else if (self.disconnected[p.id]) {
+            delete self.disconnected[p.id];
+            if (self.cb.reconnected) self.cb.reconnected(self.nameOf(p.id, p.name));
+          }
+        }
+        self.emit('players');
+        self.hostCheck();
+      }),
+      sdk.on('player-leave', function (p) {
+        if (p && p.id) delete self.disconnected[p.id];
+        self.emit('players');
+        if (self.cb.left) self.cb.left(self.nameOf(p && p.id, p && p.name));
+        self.hostCheck();
+      }),
+      sdk.on('host', function (hostId) {
+        self.emit('players');
+        if (self.inMatch && self.isHost()) self.armFinalTimer();
+        if (self.cb.host && hostId) self.cb.host(self.nameOf(hostId), hostId);
+        self.hostCheck();
+      }),
+      sdk.on('start', function () {
+        if (self.isHost() && !self.inMatch) self.start();
+      }),
       sdk.on('state', function (e) { self.onState(e); }),
       sdk.on('message', function (m) { self.onMessage(m); }),
-      sdk.on('room-closed', function () { self.emit('closed'); }),
-      sdk.on('kicked', function () { self.emit('closed'); }),
+      sdk.on('room-closed', function () { self.resetMatch(); self.emit('closed'); }),
+      sdk.on('kicked', function () { self.resetMatch(); self.emit('closed'); }),
     ];
   }
   Net.RACE_MOVES = RACE_MOVES;
   Net.prototype.emit = function (name, a, b) { if (this.cb[name]) this.cb[name](a, b); };
-  Net.prototype.destroy = function () { this.offs.forEach(function (f) { if (f) f(); }); clearTimeout(this.finalTimer); };
+  Net.prototype.resetMatch = function () {
+    this.inMatch = false;
+    clearTimeout(this.finalTimer); this.finalTimer = null;
+    clearTimeout(this.dropTimer); this.dropTimer = null;
+  };
+  Net.prototype.destroy = function () { this.offs.forEach(function (f) { if (f) f(); }); this.resetMatch(); };
   Net.prototype.rooms = function () { return this.sdk.rooms; };
   Net.prototype.me = function () { return this.sdk.rooms.me; };
   Net.prototype.isHost = function () { return this.sdk.rooms.isHost; };
@@ -45,16 +85,21 @@
     var p = this.sdk.rooms.players.filter(function (x) { return x.id === id; })[0];
     return (p && p.name) || fallback || '?';
   };
+  Net.prototype.report = function (playerId) {
+    if (!playerId || playerId === this.me() || !this.sdk.rooms || typeof this.sdk.rooms.report !== 'function') return Promise.resolve(false);
+    try { return Promise.resolve(this.sdk.rooms.report(playerId)).catch(function () { return false; }); }
+    catch (e) { return Promise.resolve(false); }
+  };
 
   // ------------------------------------------------------------------ odaya giriş
   Net.prototype.quick = function () { return this.sdk.rooms.quickJoin({ mode: 'race', maxPlayers: 4 }); };
   Net.prototype.create = function () { return this.sdk.rooms.create({ private: true, maxPlayers: 4, mode: 'race' }); };
   Net.prototype.join = function (code) { return this.sdk.rooms.join(String(code || '').trim().toUpperCase()); };
   Net.prototype.lobby = function () { return this.sdk.rooms.openLobby(); };
-  Net.prototype.leave = function () { this.inMatch = false; clearTimeout(this.finalTimer); return this.sdk.rooms.inRoom ? this.sdk.rooms.leave() : Promise.resolve(); };
+  Net.prototype.leave = function () { this.resetMatch(); return this.sdk.rooms.inRoom ? this.sdk.rooms.leave() : Promise.resolve(); };
   Net.prototype.setReady = function (r) { return this.sdk.rooms.setMyState('ready', !!r); };
   Net.prototype.canStart = function () {
-    var ps = this.players();
+    var ps = this.players().filter(function (p) { return p.connected; });
     return this.isHost() && ps.length >= 2 && ps.every(function (p) { return p.ready || p.host; });
   };
   /** Oda sahibi yarışı başlatır. */
@@ -67,6 +112,33 @@
     return this.sdk.rooms.setState('result', null).catch(function () {}).then(function () {
       return self.sdk.rooms.setState('match', { round: round, seed: seed, moves: RACE_MOVES, at: Date.now() });
     }).then(function () { try { self.sdk.rooms.setProps({ started: true }); } catch (e) { /* */ } return true; });
+  };
+
+  Net.prototype.armFinalTimer = function () {
+    var self = this;
+    clearTimeout(this.finalTimer);
+    var m = this.state().match;
+    var elapsed = m && m.at ? Math.max(0, Date.now() - m.at) : 0;
+    var left = Math.max(1000, RACE_TIMEOUT - elapsed);
+    this.finalTimer = setTimeout(function () { self.hostCheck(true); }, left);
+  };
+  /** Odaya yeniden bağlanan / dönen oyuncu etkin maçı kaçırdıysa eşitler. */
+  Net.prototype.syncActiveMatch = function () {
+    var st = this.state();
+    var m = st.match, res = st.result;
+    if (m && m.round > this.round) {
+      if (res && res.round === m.round) {
+        this.round = m.round; this.inMatch = false;
+        this.emit('result', res);
+      } else {
+        this.round = m.round; this.inMatch = true;
+        this.emit('match', m);
+        this.armFinalTimer();
+      }
+    } else if (this.inMatch && res && res.round === this.round) {
+      this.resetMatch();
+      this.emit('result', res);
+    }
   };
 
   // ------------------------------------------------------------------ oyun sırasında
@@ -86,7 +158,7 @@
     var me = this.me(), st = this.state(), round = this.round;
     var targets = this.sdk.rooms.players.filter(function (p) {
       var d = st['players.' + p.id + '.done'];
-      return p.id !== me && !(d && d.round === round);
+      return p.id !== me && p.connected !== false && !(d && d.round === round);
     });
     if (!targets.length) return null;
     var t = targets[Math.floor(Math.random() * targets.length)];
@@ -99,7 +171,7 @@
       var prog = st['players.' + p.id + '.prog'], done = st['players.' + p.id + '.done'];
       prog = prog && prog.round === round ? prog : null;
       done = done && done.round === round ? done : null;
-      return { id: p.id, name: self.nameOf(p.id, p.name), avatar: p.avatar || null, score: done ? done.score : (prog ? prog.score : 0), moves: prog ? prog.moves : RACE_MOVES, board: prog ? prog.board : null, done: !!done };
+      return { id: p.id, name: self.nameOf(p.id, p.name), avatar: p.avatar || null, connected: p.connected !== false, score: done ? done.score : (prog ? prog.score : 0), moves: prog ? prog.moves : RACE_MOVES, board: prog ? prog.board : null, done: !!done };
     });
   };
 
@@ -112,14 +184,13 @@
     var key = e.key, v = e.value;
     if (key === 'match' && v && v.round > this.round) {
       this.round = v.round; this.inMatch = true;
+      clearTimeout(this.dropTimer); this.dropTimer = null;
       this.emit('match', v);
-      var self = this;
-      clearTimeout(this.finalTimer);
-      this.finalTimer = setTimeout(function () { self.hostCheck(true); }, RACE_TIMEOUT);
+      this.armFinalTimer();
       return;
     }
     if (key === 'result' && v && v.round === this.round) {
-      this.inMatch = false; clearTimeout(this.finalTimer);
+      this.resetMatch();
       this.emit('result', v);
       return;
     }
@@ -135,8 +206,19 @@
     var res = st.result;
     if (res && res.round === round) return;
     var players = this.sdk.rooms.players;
+    if (!players.length) return;
     var allDone = players.every(function (p) { var d = st['players.' + p.id + '.done']; return d && d.round === round; });
-    if (!allDone && !force) return;
+    var connected = players.filter(function (p) { return p.connected !== false; });
+    var allConnectedDone = connected.length > 0 && connected.every(function (p) { var d = st['players.' + p.id + '.done']; return d && d.round === round; });
+    if (!allDone && !force) {
+      if (allConnectedDone && connected.length < players.length) {
+        if (!this.dropTimer) this.dropTimer = setTimeout(function () { self.dropTimer = null; self.hostCheck(true); }, DROP_GRACE);
+      } else if (this.dropTimer) {
+        clearTimeout(this.dropTimer); this.dropTimer = null;
+      }
+      return;
+    }
+    clearTimeout(this.dropTimer); this.dropTimer = null;
     var ranking = players.map(function (p) {
       var d = st['players.' + p.id + '.done'], pr = st['players.' + p.id + '.prog'];
       var score = d && d.round === round ? d.score : (pr && pr.round === round ? pr.score : 0);

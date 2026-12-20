@@ -182,6 +182,7 @@
     setProps: function () { return Promise.resolve({ ok: true }); },
     ready: function () { return Promise.resolve({ ok: true }); },
     chat: function () { return Promise.resolve({ ok: true }); },
+    report: function () { return Promise.resolve({ ok: true, local: true }); },
     openLobby: function () { return ui.lobby(); },
   };
 

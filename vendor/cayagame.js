@@ -1,3 +1,4 @@
+
 /*!
  * CaYaGame SDK v1: game.cayadev.com oyunları için.
  * <script src="https://game.cayadev.com/sdk/v1/cayagame.js"></script>
@@ -14,7 +15,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (window) {
   'use strict';
 
-  var VERSION = '1.0.2';
+  var VERSION = '1.0.3';
   var listeners = {};
   function on(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); return function () { off(ev, fn); }; }
   function off(ev, fn) { listeners[ev] = (listeners[ev] || []).filter(function (f) { return f !== fn; }); }
@@ -192,7 +193,14 @@
       case 'room.state': if (d.value === null) delete room.state[d.key]; else room.state[d.key] = d.value; emit('state', { key: d.key, value: d.value, by: d.by }); break;
       case 'room.msg': emit('message', { from: d.from, data: d.data }); break;
       case 'room.chat': emit('chat', d); break;
-      case 'room.props': if (room.info) room.info = Object.assign({}, room.info, d.room); emit('props', d.room); break;
+      case 'room.props': {
+        var was = Boolean(room.info && room.info.started);
+        if (room.info) room.info = Object.assign({}, room.info, d.room);
+        emit('props', d.room);
+        // Oyun başladı (site penceresindeki Başlat ya da oyunun kendisi): 'start' bir kez.
+        if (d.room && d.room.started && !was) emit('start', d.room);
+        break;
+      }
       case 'room.closed': case 'room.kicked': case 'room.replaced':
         room.joined = false; room.info = null; room.players = []; room.state = {}; room.hostId = null;
         emit(ev === 'room.closed' ? 'room-closed' : ev === 'room.kicked' ? 'kicked' : 'room-closed', d); break;
@@ -344,6 +352,8 @@
     kick: function (playerId) { return call('room.kick', { playerId: playerId }); },
     makeHost: function (playerId) { return call('room.host', { playerId: playerId }); },
     chat: function (text) { return call('room.chat', { text: text }); },
+    /** Oyuncuyu bildir (sitenin bildirim sistemi). note verilmezse site oyuncuya nedenini sorar. */
+    report: function (playerId, note) { return call('room.report', { playerId: playerId, note: note }); },
     openLobby: function () { return ui.lobby(); },
   };
 
@@ -505,7 +515,13 @@
         handleEvent('room.state', { key: a.key, value: a.value === undefined ? null : a.value, by: rooms.me }); devSend({ t: 'state', key: a.key, value: a.value === undefined ? null : a.value }); return Promise.resolve({ ok: true });
       }
       case 'room.chat': devSend({ t: 'chat', name: state.player.name || 'Ben', text: a.text }); handleEvent('room.chat', { from: rooms.me, name: state.player.name || 'Ben', text: a.text, at: Date.now() }); return Promise.resolve({ ok: true });
-      case 'room.props': case 'room.ready': case 'room.kick': case 'room.host': return Promise.resolve({ ok: true });
+      case 'room.props': {
+        // Yerel denemede de 'props' ve ilk başlatmada 'start' olayı gelsin.
+        if (room.info && a && 'started' in a) { var nr = Object.assign({}, room.info, { started: Boolean(a.started) }); setTimeout(function () { handleEvent('room.props', { room: nr }); }, 0); }
+        return Promise.resolve({ ok: true });
+      }
+      case 'room.ready': case 'room.kick': case 'room.host': return Promise.resolve({ ok: true });
+      case 'room.report': return Promise.resolve({ ok: true, local: true });
       case 'ready': return Promise.resolve(true);
       default: return Promise.reject(Object.assign(new Error('UNKNOWN'), { code: 'UNKNOWN' }));
     }
@@ -531,3 +547,5 @@
 
   return api;
 });
+
+

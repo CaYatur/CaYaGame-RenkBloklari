@@ -315,7 +315,10 @@
     net.rivals().forEach(function (r) {
       var c = el('canvas', { width: 56 * dpr, height: 56 * dpr });
       if (r.board) { var ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); Render.drawMini(ctx, Core.decodeBoard(r.board, st.w), 2, 2, 52, 52); }
-      bar.appendChild(el('div', { class: 'rival' + (r.done ? ' done' : '') }, [c, el('div', null, [el('span', { text: r.name }), el('b', { text: num(r.score) }), el('small', { text: r.done ? '✓' : CG.i18n.format(T('hud.movesLeft'), { n: r.moves }) })])]));
+      var repBtn = el('button', { type: 'button', class: 'report-btn', text: T('room.report'), 'aria-label': T('room.reportAria').replace('{name}', r.name), 'data-report-id': r.id });
+      repBtn.addEventListener('click', function () { net.report(r.id); });
+      var statusTxt = !r.connected ? T('room.disconnected') : (r.done ? '✓' : CG.i18n.format(T('hud.movesLeft'), { n: r.moves }));
+      bar.appendChild(el('div', { class: 'rival' + (r.done ? ' done' : '') + (!r.connected ? ' off' : '') }, [c, el('div', null, [el('span', { text: r.name }), el('b', { text: num(r.score) }), el('small', { text: statusTxt })]), repBtn]));
     });
     requestAnimationFrame(fitBoard);
   }
@@ -371,6 +374,7 @@
 
   function afterMove(res) {
     inputLocked = false;
+    if (!st || !game) return;
     shownScore = st.score;
     if (st.leftoverBonus) view.floatText('+' + num(st.leftoverBonus), view.W / 2, view.oy + view.cs * st.h / 2, '#fde047');
     // başarımlar
@@ -404,7 +408,7 @@
     view.say(T('fx.attackIn').replace('{n}', a.n), '#fca5a5');
     sfx('thud');
     inputLocked = true;
-    view.play(steps, hooks).then(function () { inputLocked = false; renderHud(); if (net) net.progress(st.score, st.movesLeft, Core.encodeBoard(st)); flushAttacks(); });
+    view.play(steps, hooks).then(function () { inputLocked = false; if (!st || !game) return; renderHud(); if (net) net.progress(st.score, st.movesLeft, Core.encodeBoard(st)); flushAttacks(); });
   }
 
   // İpucu
@@ -719,7 +723,16 @@
     var ul = $('#room-players'); ul.innerHTML = '';
     var ps = net.players();
     ps.forEach(function (p) {
-      ul.appendChild(el('li', null, [el('img', { src: p.avatar || 'assets/avatar.png', alt: '' }), el('span', { class: 'nm', text: p.name + (p.me ? ' (' + T('room.you') + ')' : '') }), p.host ? el('span', { class: 'tag host', text: T('room.host') }) : null, p.ready ? el('span', { class: 'tag ok', text: T('room.readyTag') }) : null].filter(Boolean)));
+      var repBtn = !p.me ? el('button', { type: 'button', class: 'report-btn', text: T('room.report'), 'aria-label': T('room.reportAria').replace('{name}', p.name), 'data-report-id': p.id }) : null;
+      if (repBtn) repBtn.addEventListener('click', function () { net.report(p.id); });
+      ul.appendChild(el('li', null, [
+        el('img', { src: p.avatar || 'assets/avatar.png', alt: '' }),
+        el('span', { class: 'nm', text: p.name + (p.me ? ' (' + T('room.you') + ')' : '') }),
+        !p.connected ? el('span', { class: 'tag off', text: T('room.disconnected') }) : null,
+        p.host ? el('span', { class: 'tag host', text: T('room.host') }) : null,
+        p.ready && p.connected ? el('span', { class: 'tag ok', text: T('room.readyTag') }) : null,
+        repBtn
+      ].filter(Boolean)));
     });
     var me = ps.filter(function (p) { return p.me; })[0];
     $('#btn-ready').textContent = me && me.ready ? T('room.notReady') : T('room.ready');
@@ -737,7 +750,15 @@
       attack: function (n) { pendingAttacks.push({ n: n }); flushAttacks(); },
       result: function (r) { showRaceResult(r); },
       left: function (name) { toast(T('room.playerLeft').replace('{name}', name)); },
-      closed: function () { if (current === 'room') show('versus'); },
+      reconnected: function (name) { toast(T('room.reconnected').replace('{name}', name)); },
+      host: function (name) { toast(T('room.hostChanged').replace('{name}', name)); },
+      closed: function () {
+        if (current === 'room' || (current === 'game' && game && game.kind === 'race')) {
+          toast(T('room.closed'));
+          st = null; game = null;
+          show('versus');
+        }
+      },
     });
   }
 
@@ -783,7 +804,19 @@
     $('#btn-race-start').addEventListener('click', function () { sfx('click'); if (net.canStart()) net.start(); });
     $('#btn-room-leave').addEventListener('click', function () { sfx('click'); net.leave(); show('versus'); });
     window.addEventListener('resize', function () { if (current === 'game') fitBoard(); else view.resize(); });
-    document.addEventListener('visibilitychange', function () { if (document.hidden) Audio.pause(); else Audio.resume(); });
+    window.addEventListener('blur', function () { drag = null; });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { drag = null; Audio.pause(); return; }
+      Audio.resume();
+      if (net && CG.rooms.inRoom) {
+        net.syncActiveMatch();
+        if (current === 'room') renderRoom();
+        else if (current === 'game' && game && game.kind === 'race') {
+          renderRivals();
+          if (st && st.over && net.inMatch) net.finish(st.score);
+        }
+      }
+    });
   }
 
   function onLang() {

@@ -246,6 +246,11 @@ svg { width: 22px; height: 22px; fill: currentColor; }
 .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--card3); color: var(--muted); }
 .tag.ok { background: rgb(52 211 153 / .18); color: var(--ok); }
 .tag.host { background: rgb(var(--accent-rgb) / .2); color: #e9d5ff; }
+.tag.off { background: rgb(248 113 113 / .18); color: #fca5a5; }
+.report-btn { border: 0; cursor: pointer; font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: rgb(248 113 113 / .14); color: #fca5a5; transition: background .15s, color .15s; }
+.report-btn:hover, .report-btn:focus-visible { background: rgb(248 113 113 / .28); color: #fff; }
+.rival.off { opacity: .6; }
+.rival .report-btn { margin-left: auto; align-self: center; }
 
 /* Geri sayım, bildirimler, yükleme */
 .countdown { position: absolute; inset: 0; display: grid; place-items: center; font-size: min(36vw, 220px); font-weight: 900; color: #fff; text-shadow: 0 10px 60px rgb(var(--accent-rgb) / .8); pointer-events: none; z-index: 15; }

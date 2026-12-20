@@ -2,7 +2,15 @@
   "title": "Color Blocks",
   "tagline": "Mix the colors, start the chains.",
   "loading": "Loading…",
-  "colors": { "red": "Red", "yellow": "Yellow", "blue": "Blue", "orange": "Orange", "green": "Green", "purple": "Purple", "white": "White" },
+  "colors": {
+    "red": "Red",
+    "yellow": "Yellow",
+    "blue": "Blue",
+    "orange": "Orange",
+    "green": "Green",
+    "purple": "Purple",
+    "white": "White"
+  },
   "menu": {
     "campaign": "Campaign",
     "campaignSub": "{n} levels, 5 chapters",
@@ -32,11 +40,26 @@
     "progress": "{have}/{max} stars"
   },
   "chapters": {
-    "atelier": { "name": "Atelier", "desc": "Learn to mix the primary colors." },
-    "glacier": { "name": "Glacier", "desc": "Thaw frozen blocks with bursts next to them." },
-    "quarry": { "name": "Quarry", "desc": "Break stones with the bursts around them." },
-    "cavern": { "name": "Crystal Cavern", "desc": "Bring the crystals down to the bottom row." },
-    "tower": { "name": "Prism Tower", "desc": "Everything at once: the hardest boards." }
+    "atelier": {
+      "name": "Atelier",
+      "desc": "Learn to mix the primary colors."
+    },
+    "glacier": {
+      "name": "Glacier",
+      "desc": "Thaw frozen blocks with bursts next to them."
+    },
+    "quarry": {
+      "name": "Quarry",
+      "desc": "Break stones with the bursts around them."
+    },
+    "cavern": {
+      "name": "Crystal Cavern",
+      "desc": "Bring the crystals down to the bottom row."
+    },
+    "tower": {
+      "name": "Prism Tower",
+      "desc": "Everything at once: the hardest boards."
+    }
   },
   "goals": {
     "title": "Goals",
@@ -45,7 +68,12 @@
     "ice": "Thaw all the ice",
     "stones": "Break all the stones",
     "gems": "Bring down {n} crystals",
-    "short": { "score": "Score", "ice": "Ice", "stones": "Stones", "gems": "Crystals" }
+    "short": {
+      "score": "Score",
+      "ice": "Ice",
+      "stones": "Stones",
+      "gems": "Crystals"
+    }
   },
   "hud": {
     "moves": "Moves",
@@ -173,24 +201,78 @@
     "count": "{have}/{max} unlocked",
     "hidden": "Hidden achievement",
     "unlocked": "Achievement: {name}",
-    "first-mix": { "name": "First brush", "desc": "Mix two blocks." },
-    "first-white": { "name": "Pure light", "desc": "Make a white block." },
-    "first-special": { "name": "Custom made", "desc": "Make a special block." },
-    "chain-3": { "name": "Chain reaction", "desc": "Make 3 chains in one move." },
-    "chain-5": { "name": "Color storm", "desc": "Make 5 chains in one move." },
-    "prism": { "name": "Rainbow", "desc": "Use a prism." },
-    "prism-combo": { "name": "Double prism", "desc": "Mix two prisms together." },
-    "atelier": { "name": "Apprentice", "desc": "Finish the Atelier chapter." },
-    "glacier": { "name": "Icebreaker", "desc": "Finish the Glacier chapter." },
-    "quarry": { "name": "Stonecutter", "desc": "Finish the Quarry chapter." },
-    "cavern": { "name": "Crystal hunter", "desc": "Finish the Crystal Cavern chapter." },
-    "tower": { "name": "Master of the tower", "desc": "Finish the Prism Tower chapter." },
-    "all-stars": { "name": "Full sky", "desc": "Get 3 stars on every level." },
-    "endless-20k": { "name": "Endless paint", "desc": "Score 20,000 points in Endless." },
-    "daily": { "name": "Daily habit", "desc": "Finish a daily puzzle." },
-    "race-win": { "name": "First victory", "desc": "Win an online race." },
-    "stones-100": { "name": "Rock pile", "desc": "Break 100 stones in total." },
-    "gems-50": { "name": "Treasure", "desc": "Collect 50 crystals in total." }
+    "first-mix": {
+      "name": "First brush",
+      "desc": "Mix two blocks."
+    },
+    "first-white": {
+      "name": "Pure light",
+      "desc": "Make a white block."
+    },
+    "first-special": {
+      "name": "Custom made",
+      "desc": "Make a special block."
+    },
+    "chain-3": {
+      "name": "Chain reaction",
+      "desc": "Make 3 chains in one move."
+    },
+    "chain-5": {
+      "name": "Color storm",
+      "desc": "Make 5 chains in one move."
+    },
+    "prism": {
+      "name": "Rainbow",
+      "desc": "Use a prism."
+    },
+    "prism-combo": {
+      "name": "Double prism",
+      "desc": "Mix two prisms together."
+    },
+    "atelier": {
+      "name": "Apprentice",
+      "desc": "Finish the Atelier chapter."
+    },
+    "glacier": {
+      "name": "Icebreaker",
+      "desc": "Finish the Glacier chapter."
+    },
+    "quarry": {
+      "name": "Stonecutter",
+      "desc": "Finish the Quarry chapter."
+    },
+    "cavern": {
+      "name": "Crystal hunter",
+      "desc": "Finish the Crystal Cavern chapter."
+    },
+    "tower": {
+      "name": "Master of the tower",
+      "desc": "Finish the Prism Tower chapter."
+    },
+    "all-stars": {
+      "name": "Full sky",
+      "desc": "Get 3 stars on every level."
+    },
+    "endless-20k": {
+      "name": "Endless paint",
+      "desc": "Score 20,000 points in Endless."
+    },
+    "daily": {
+      "name": "Daily habit",
+      "desc": "Finish a daily puzzle."
+    },
+    "race-win": {
+      "name": "First victory",
+      "desc": "Win an online race."
+    },
+    "stones-100": {
+      "name": "Rock pile",
+      "desc": "Break 100 stones in total."
+    },
+    "gems-50": {
+      "name": "Treasure",
+      "desc": "Collect 50 crystals in total."
+    }
   },
   "versus": {
     "title": "Two players",
@@ -232,7 +314,13 @@
     "rematch": "Rematch",
     "standing": "Standings",
     "error": "Couldn't connect to the room.",
-    "localNote": "Test mode: the room works between tabs of the same browser."
+    "localNote": "Test mode: the room works between tabs of the same browser.",
+    "report": "Report",
+    "reportAria": "Report {name}",
+    "disconnected": "Disconnected",
+    "reconnected": "{name} reconnected.",
+    "hostChanged": "{name} is now the host.",
+    "closed": "Room was closed."
   },
   "toast": {
     "saved": "Saved.",

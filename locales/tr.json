@@ -2,7 +2,15 @@
   "title": "Renk Blokları",
   "tagline": "Renkleri karıştır, zincirleri başlat.",
   "loading": "Yükleniyor…",
-  "colors": { "red": "Kırmızı", "yellow": "Sarı", "blue": "Mavi", "orange": "Turuncu", "green": "Yeşil", "purple": "Mor", "white": "Beyaz" },
+  "colors": {
+    "red": "Kırmızı",
+    "yellow": "Sarı",
+    "blue": "Mavi",
+    "orange": "Turuncu",
+    "green": "Yeşil",
+    "purple": "Mor",
+    "white": "Beyaz"
+  },
   "menu": {
     "campaign": "Kampanya",
     "campaignSub": "{n} seviye, 5 bölüm",
@@ -32,11 +40,26 @@
     "progress": "{have}/{max} yıldız"
   },
   "chapters": {
-    "atelier": { "name": "Atölye", "desc": "Ana renkleri karıştırmayı öğren." },
-    "glacier": { "name": "Buzul", "desc": "Buzlu blokları yanlarında patlatarak çöz." },
-    "quarry": { "name": "Taş Ocağı", "desc": "Taşları çevrelerindeki patlamalarla kır." },
-    "cavern": { "name": "Kristal Mağarası", "desc": "Kristalleri en alt sıraya indir." },
-    "tower": { "name": "Prizma Kulesi", "desc": "Her şey bir arada: en zor tahtalar." }
+    "atelier": {
+      "name": "Atölye",
+      "desc": "Ana renkleri karıştırmayı öğren."
+    },
+    "glacier": {
+      "name": "Buzul",
+      "desc": "Buzlu blokları yanlarında patlatarak çöz."
+    },
+    "quarry": {
+      "name": "Taş Ocağı",
+      "desc": "Taşları çevrelerindeki patlamalarla kır."
+    },
+    "cavern": {
+      "name": "Kristal Mağarası",
+      "desc": "Kristalleri en alt sıraya indir."
+    },
+    "tower": {
+      "name": "Prizma Kulesi",
+      "desc": "Her şey bir arada: en zor tahtalar."
+    }
   },
   "goals": {
     "title": "Hedefler",
@@ -45,7 +68,12 @@
     "ice": "Bütün buzları çöz",
     "stones": "Bütün taşları kır",
     "gems": "{n} kristali aşağı indir",
-    "short": { "score": "Puan", "ice": "Buz", "stones": "Taş", "gems": "Kristal" }
+    "short": {
+      "score": "Puan",
+      "ice": "Buz",
+      "stones": "Taş",
+      "gems": "Kristal"
+    }
   },
   "hud": {
     "moves": "Hamle",
@@ -173,24 +201,78 @@
     "count": "{have}/{max} açıldı",
     "hidden": "Gizli başarım",
     "unlocked": "Başarım: {name}",
-    "first-mix": { "name": "İlk fırça", "desc": "İki bloğu karıştır." },
-    "first-white": { "name": "Saf ışık", "desc": "Beyaz bir blok oluştur." },
-    "first-special": { "name": "Özel yapım", "desc": "Bir özel blok oluştur." },
-    "chain-3": { "name": "Zincirleme", "desc": "Tek hamlede 3 zincir yap." },
-    "chain-5": { "name": "Renk fırtınası", "desc": "Tek hamlede 5 zincir yap." },
-    "prism": { "name": "Gökkuşağı", "desc": "Bir prizma kullan." },
-    "prism-combo": { "name": "Çift prizma", "desc": "İki prizmayı birbirine karıştır." },
-    "atelier": { "name": "Çırak", "desc": "Atölye bölümünü bitir." },
-    "glacier": { "name": "Buz kıran", "desc": "Buzul bölümünü bitir." },
-    "quarry": { "name": "Taşçı", "desc": "Taş Ocağı bölümünü bitir." },
-    "cavern": { "name": "Kristal avcısı", "desc": "Kristal Mağarası bölümünü bitir." },
-    "tower": { "name": "Kulenin efendisi", "desc": "Prizma Kulesi bölümünü bitir." },
-    "all-stars": { "name": "Gökyüzü dolu", "desc": "Bütün seviyelerde 3 yıldız al." },
-    "endless-20k": { "name": "Bitmeyen boya", "desc": "Sonsuz kipte 20.000 puan yap." },
-    "daily": { "name": "Günlük alışkanlık", "desc": "Bir günlük bulmacayı bitir." },
-    "race-win": { "name": "İlk zafer", "desc": "Çevrimiçi yarış kazan." },
-    "stones-100": { "name": "Taş yığını", "desc": "Toplam 100 taş kır." },
-    "gems-50": { "name": "Hazine", "desc": "Toplam 50 kristal topla." }
+    "first-mix": {
+      "name": "İlk fırça",
+      "desc": "İki bloğu karıştır."
+    },
+    "first-white": {
+      "name": "Saf ışık",
+      "desc": "Beyaz bir blok oluştur."
+    },
+    "first-special": {
+      "name": "Özel yapım",
+      "desc": "Bir özel blok oluştur."
+    },
+    "chain-3": {
+      "name": "Zincirleme",
+      "desc": "Tek hamlede 3 zincir yap."
+    },
+    "chain-5": {
+      "name": "Renk fırtınası",
+      "desc": "Tek hamlede 5 zincir yap."
+    },
+    "prism": {
+      "name": "Gökkuşağı",
+      "desc": "Bir prizma kullan."
+    },
+    "prism-combo": {
+      "name": "Çift prizma",
+      "desc": "İki prizmayı birbirine karıştır."
+    },
+    "atelier": {
+      "name": "Çırak",
+      "desc": "Atölye bölümünü bitir."
+    },
+    "glacier": {
+      "name": "Buz kıran",
+      "desc": "Buzul bölümünü bitir."
+    },
+    "quarry": {
+      "name": "Taşçı",
+      "desc": "Taş Ocağı bölümünü bitir."
+    },
+    "cavern": {
+      "name": "Kristal avcısı",
+      "desc": "Kristal Mağarası bölümünü bitir."
+    },
+    "tower": {
+      "name": "Kulenin efendisi",
+      "desc": "Prizma Kulesi bölümünü bitir."
+    },
+    "all-stars": {
+      "name": "Gökyüzü dolu",
+      "desc": "Bütün seviyelerde 3 yıldız al."
+    },
+    "endless-20k": {
+      "name": "Bitmeyen boya",
+      "desc": "Sonsuz kipte 20.000 puan yap."
+    },
+    "daily": {
+      "name": "Günlük alışkanlık",
+      "desc": "Bir günlük bulmacayı bitir."
+    },
+    "race-win": {
+      "name": "İlk zafer",
+      "desc": "Çevrimiçi yarış kazan."
+    },
+    "stones-100": {
+      "name": "Taş yığını",
+      "desc": "Toplam 100 taş kır."
+    },
+    "gems-50": {
+      "name": "Hazine",
+      "desc": "Toplam 50 kristal topla."
+    }
   },
   "versus": {
     "title": "İki oyuncu",
@@ -232,7 +314,13 @@
     "rematch": "Rövanş",
     "standing": "Sıralama",
     "error": "Odaya bağlanılamadı.",
-    "localNote": "Deneme kipi: oda aynı tarayıcının sekmeleri arasında çalışır."
+    "localNote": "Deneme kipi: oda aynı tarayıcının sekmeleri arasında çalışır.",
+    "report": "Bildir",
+    "reportAria": "{name} oyuncusunu bildir",
+    "disconnected": "Bağlantı koptu",
+    "reconnected": "{name} yeniden bağlandı.",
+    "hostChanged": "{name} artık oda sahibi.",
+    "closed": "Oda kapatıldı."
   },
   "toast": {
     "saved": "Kaydedildi.",

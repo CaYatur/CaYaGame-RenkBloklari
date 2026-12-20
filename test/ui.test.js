@@ -204,3 +204,81 @@ for (const sdk of ['lite', 'vendor']) {
     for (const t of [A, B]) t.click(t.$$('#modal-actions button')[1]);
   });
 }
+
+test('SDK 1.0.3 ve Bildir düğmesi (oda sahibi ile misafir için)', async () => {
+  const A = await boot({ sdk: 'vendor', reducedMotion: true });
+  const B = await boot({ sdk: 'vendor', reducedMotion: true });
+  for (const [t, n] of [[A, 'Ali'], [B, 'Bora']]) await t.win.CaYaGame.player.setName(n);
+  assert.strictEqual(A.win.CaYaGame.version, '1.0.3');
+  assert.strictEqual(typeof A.win.CaYaGame.rooms.report, 'function');
+
+  for (const t of [A, B]) { t.click('#go-versus'); t.$('#join-code').value = 'REP103'; t.$('#join-form').dispatchEvent(t.makeEvent('submit')); }
+  const both = async (cond) => { for (let i = 0; i < 200 && !cond(); i++) { await A.pump(50); await B.pump(50); } assert.ok(cond()); };
+  await both(() => A.$$('#room-players li').length === 2 && B.$$('#room-players li').length === 2);
+
+  for (const [viewer, other] of [[A, B], [B, A]]) {
+    const btns = viewer.$$('#room-players .report-btn');
+    assert.strictEqual(btns.length, 1, 'yalnız diğer oyuncu için Bildir düğmesi');
+    assert.strictEqual(btns[0].textContent, 'Bildir');
+    const calls = [];
+    const orig = viewer.win.CaYaGame.rooms.report;
+    viewer.win.CaYaGame.rooms.report = (id, note) => { calls.push({ id, note }); return Promise.reject(new Error('CANCELLED')); };
+    viewer.click(btns[0]);
+    await viewer.pump(20);
+    assert.strictEqual(calls.length, 1);
+    assert.strictEqual(calls[0].id, other.win.CaYaGame.rooms.me);
+    assert.strictEqual(calls[0].note, undefined);
+    viewer.win.CaYaGame.rooms.report = orig;
+  }
+
+  for (const t of [A, B]) t.click('#btn-room-leave');
+});
+
+test('sekme değişimi ve oyuncu düşmesi / host devri yarışı kilitlemez', async () => {
+  const A = await boot({ sdk: 'vendor', reducedMotion: true });
+  const B = await boot({ sdk: 'vendor', reducedMotion: true });
+  for (const [t, n] of [[A, 'Ali'], [B, 'Bora']]) await t.win.CaYaGame.player.setName(n);
+  for (const t of [A, B]) { t.click('#go-versus'); t.$('#join-code').value = 'DROP103'; t.$('#join-form').dispatchEvent(t.makeEvent('submit')); }
+  const both = async (cond) => { for (let i = 0; i < 200 && !cond(); i++) { await A.pump(50); await B.pump(50); } assert.ok(cond()); };
+  await both(() => A.$$('#room-players li').length === 2 && B.$$('#room-players li').length === 2);
+
+  const host = A.win.CaYaGame.rooms.isHost ? A : B, guest = host === A ? B : A;
+  guest.click('#btn-ready');
+  await both(() => host.$('#btn-race-start').disabled === false);
+  host.click('#btn-race-start');
+  await both(() => A.$('#hud').hidden === false && B.$('#hud').hidden === false);
+
+  // Misafir başka sekmeye gidip dönünce hamle yapmaya devam edebilir.
+  guest.doc.hidden = true;
+  guest.doc.documentElement.dispatchEvent(guest.makeEvent('visibilitychange'));
+  await guest.pump(60);
+  guest.doc.hidden = false;
+  guest.doc.documentElement.dispatchEvent(guest.makeEvent('visibilitychange'));
+  await guest.pump(60);
+
+  const RB = guest.win.RenkBloklari;
+  const beforeMoves = RB.state.movesLeft;
+  const mv = guest.win.RBCore.bestMove(RB.state);
+  RB.attempt(mv[0], mv[1]);
+  await both(() => !RB.view.busy);
+  assert.ok(RB.state.movesLeft < beforeMoves, 'sekme dönüşünde misafir hamle yapabilir');
+
+  // Maç içi rakip çubuğunda da Bildir düğmesi görünür.
+  assert.strictEqual(guest.$$('#race-bar .report-btn').length, 1);
+
+  // Oda sahibi yarış ortasında odadan çıkınca host devri gerçekleşir ve kalan oyuncu yarışı bitirebilir.
+  host.click('#btn-pause');
+  host.click(host.$$('#modal-actions button')[1]);
+  await both(() => guest.win.CaYaGame.rooms.isHost === true);
+
+  for (let k = 0; k < 40 && RB.state && !RB.state.over; k++) {
+    await both(() => !RB.view.busy || RB.state.over);
+    if (RB.state.over) break;
+    const m = guest.win.RBCore.bestMove(RB.state);
+    RB.attempt(m[0], m[1]);
+    await both(() => !RB.view.busy);
+    await guest.pump(100);
+  }
+  await both(() => guest.$('#modal').hidden === false && guest.$('#modal').getAttribute('data-kind') === 'result');
+  guest.click(guest.$$('#modal-actions button')[1]);
+});
