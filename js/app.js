@@ -90,7 +90,7 @@
     if (name === 'help') renderHelp();
     if (name === 'settings') renderSettings();
     if (name === 'versus') renderVersus();
-    if (name === 'room') renderRoom();
+    if (name === 'room') { if (net && net.isHost() && !net.inMatch) net.setStarted(false); renderRoom(); }
     var first = document.querySelector('#scr-' + name + ' button, #scr-' + name + ' [tabindex]');
     if (first && name !== 'game') setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) { /* */ } }, 50);
   }
@@ -751,7 +751,7 @@
       result: function (r) { showRaceResult(r); },
       left: function (name) { toast(T('room.playerLeft').replace('{name}', name)); },
       reconnected: function (name) { toast(T('room.reconnected').replace('{name}', name)); },
-      host: function (name) { toast(T('room.hostChanged').replace('{name}', name)); },
+      host: function (name) { toast(T('room.hostChanged').replace('{name}', name)); if (current === 'room' && net && net.isHost() && !net.inMatch) net.setStarted(false); },
       closed: function () {
         if (current === 'room' || (current === 'game' && game && game.kind === 'race')) {
           toast(T('room.closed'));

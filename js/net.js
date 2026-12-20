@@ -92,6 +92,15 @@
   }
   Net.RACE_MOVES = RACE_MOVES;
   Net.prototype.emit = function (name, a, b) { if (this.cb[name]) this.cb[name](a, b); };
+  /** Oda özelliği: site "Açık odalar" listesi buna göre Bekliyor / Oyunda ayırır. Yalnız değişince yazılır. */
+  Net.prototype.setStarted = function (v) {
+    v = !!v;
+    if (!this.isHost() || this.startedProp === v) return;
+    var R = this.sdk.rooms;
+    if (!R || typeof R.setProps !== 'function') return;
+    this.startedProp = v;
+    try { var pr = R.setProps({ started: v }); if (pr && pr.catch) pr.catch(function () {}); } catch (e) { /* */ }
+  };
   Net.prototype.resetMatch = function () {
     this.inMatch = false;
     clearTimeout(this.finalTimer); this.finalTimer = null;
@@ -124,7 +133,15 @@
   Net.prototype.join = function (code) { return this.sdk.rooms.join(String(code || '').trim().toUpperCase()); };
   Net.prototype.lobby = function () { return this.sdk.rooms.openLobby(); };
   Net.prototype.leave = function () { this.resetMatch(); return this.sdk.rooms.inRoom ? this.sdk.rooms.leave() : Promise.resolve(); };
-  Net.prototype.setReady = function (r) { return this.sdk.rooms.setMyState('ready', !!r); };
+  Net.prototype.setReady = function (r) {
+    var R = this.sdk.rooms;
+    // Hazır durumu sitenin sosyal menüsü / sunucu ile de eşitlensin
+    try {
+      var pr = typeof R.setReady === 'function' ? R.setReady(!!r) : typeof R.ready === 'function' ? R.ready(!!r) : null;
+      if (pr && pr.catch) pr.catch(function () {});
+    } catch (e) { /* */ }
+    return R.setMyState('ready', !!r);
+  };
   Net.prototype.canStart = function () {
     var ps = this.players().filter(function (p) { return p.connected; });
     return this.isHost() && ps.length >= 2 && ps.every(function (p) { return p.ready || p.host; });
@@ -138,7 +155,7 @@
     var self = this;
     return this.sdk.rooms.setState('result', null).catch(function () {}).then(function () {
       return self.sdk.rooms.setState('match', { round: round, seed: seed, moves: RACE_MOVES, at: Date.now() });
-    }).then(function () { try { self.sdk.rooms.setProps({ started: true }); } catch (e) { /* */ } return true; });
+    }).then(function () { self.startedProp = undefined; self.setStarted(true); return true; });
   };
 
   Net.prototype.armFinalTimer = function () {
