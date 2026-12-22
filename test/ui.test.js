@@ -102,7 +102,7 @@ test('sonsuz kip sonuna kadar oynanır', async () => {
   const t = await boot({ reducedMotion: true });
   t.click('#go-endless');
   await t.pump(400);
-  await playOut(t, 400);
+  await playOut(t, 1500);
   assert.strictEqual(t.$('#modal-title').textContent, 'Oyun bitti');
   assert.match(t.$('#modal-body').textContent, /cihazda|rekor|En iyi/);
 });

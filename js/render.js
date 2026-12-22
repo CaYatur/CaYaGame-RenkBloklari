@@ -6,33 +6,28 @@
   'use strict';
 
   var PAL = {
-    1: { base: '#ef4444', hi: '#fca5a5', lo: '#991b1b' },
-    2: { base: '#facc15', hi: '#fef08a', lo: '#a16207' },
-    4: { base: '#3b82f6', hi: '#93c5fd', lo: '#1e3a8a' },
-    3: { base: '#f97316', hi: '#fdba74', lo: '#9a3412' },
-    6: { base: '#22c55e', hi: '#86efac', lo: '#14532d' },
-    5: { base: '#a855f7', hi: '#d8b4fe', lo: '#581c87' },
-    7: { base: '#eef2f7', hi: '#ffffff', lo: '#94a3b8' },
+    1: { base: '#ef4444', hi: '#f98080', lo: '#a31d1d' },
+    2: { base: '#facc15', hi: '#fde67a', lo: '#b27a08' },
+    4: { base: '#3b82f6', hi: '#7db0fb', lo: '#1f4fb3' },
+    3: { base: '#f9831a', hi: '#fdae66', lo: '#ab5009' },
+    6: { base: '#22c55e', hi: '#62dc8f', lo: '#15803d' },
+    5: { base: '#a855f7', hi: '#c48afa', lo: '#6b26b0' },
+    7: { base: '#f1f1f4', hi: '#ffffff', lo: '#a1a1aa' },
   };
+  // Her temanın düz zemini ve zemindeki iri blok izlerinin rengi
   var THEMES = {
-    atelier: { top: '#1d1033', bottom: '#0a0d14', blobs: ['#f97316', '#ef4444', '#a855f7'] },
-    glacier: { top: '#0b2236', bottom: '#070c14', blobs: ['#38bdf8', '#a5f3fc', '#6366f1'] },
-    quarry: { top: '#231a12', bottom: '#0b0a09', blobs: ['#f59e0b', '#a16207', '#78716c'] },
-    cavern: { top: '#0b2321', bottom: '#060d0d', blobs: ['#2dd4bf', '#22c55e', '#0ea5e9'] },
-    tower: { top: '#1b0d33', bottom: '#09070f', blobs: ['#a855f7', '#ec4899', '#3b82f6'] },
-    daily: { top: '#1d1a0b', bottom: '#0a0d14', blobs: ['#facc15', '#f97316', '#22c55e'] },
-    endless: { top: '#200b26', bottom: '#0a0812', blobs: ['#d946ef', '#6366f1', '#ef4444'] },
-    versus: { top: '#220d12', bottom: '#0a0d14', blobs: ['#ef4444', '#3b82f6', '#9333ea'] },
-    menu: { top: '#1a0f2e', bottom: '#0a0d14', blobs: ['#9333ea', '#ef4444', '#3b82f6'] },
+    atelier: { bg: '#1c1712', mark: '#241d16' },
+    glacier: { bg: '#101a21', mark: '#15222b' },
+    quarry: { bg: '#1b1916', mark: '#24211c' },
+    cavern: { bg: '#0f1c1a', mark: '#142522' },
+    tower: { bg: '#19131f', mark: '#211929' },
+    daily: { bg: '#1c1a10', mark: '#252216' },
+    endless: { bg: '#1b1219', mark: '#241822' },
+    versus: { bg: '#14161d', mark: '#1b1e27' },
+    menu: { bg: '#151519', mark: '#1c1c21' },
   };
+  var FONT = 'Geist, system-ui, -apple-system, "Segoe UI", sans-serif';
 
-  function shade(hex, amt) {
-    var n = parseInt(hex.slice(1), 16);
-    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-    if (amt >= 0) { r += (255 - r) * amt; g += (255 - g) * amt; b += (255 - b) * amt; }
-    else { r *= 1 + amt; g *= 1 + amt; b *= 1 + amt; }
-    return 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
-  }
   function mixHex(a, b, t) {
     var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
     var r = ((x >> 16) & 255) * (1 - t) + ((y >> 16) & 255) * t;
@@ -89,33 +84,17 @@
   function drawPiece(ctx, cell, x, y, size, opts) {
     opts = opts || {};
     var t = opts.time || 0;
-    var m = size * 0.06, s = size - m * 2, r = size * 0.22;
+    var m = size * 0.045, s = size - m * 2, r = size * 0.15;
     var px = x + m, py = y + m;
     if (cell.k === 'x') return drawStone(ctx, cell, px, py, s, r);
     if (cell.k === 'g') return drawGem(ctx, px, py, s, t);
     if (cell.k === 'p') return drawPrism(ctx, px, py, s, r, t);
     var pal = opts.colorOverride || PAL[cell.c] || PAL[7];
-    // gölge
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = size * 0.12; ctx.shadowOffsetY = size * 0.05;
-    var g = ctx.createLinearGradient(px, py, px, py + s);
-    g.addColorStop(0, pal.hi); g.addColorStop(0.45, pal.base); g.addColorStop(1, pal.lo);
-    ctx.fillStyle = g; rr(ctx, px, py, s, s, r); ctx.fill();
-    ctx.restore();
-    if (cell.c === 7) {
-      // beyaz: sedef ışıltısı
-      var sh = ctx.createLinearGradient(px, py + s, px + s, py);
-      var ph = (t * 0.0004) % 1;
-      ['#fecaca', '#fef9c3', '#bfdbfe', '#e9d5ff', '#fecaca'].forEach(function (c, i) { sh.addColorStop(Math.min(1, Math.abs((i / 4 + ph) % 1)), c); });
-      ctx.globalAlpha = 0.35; ctx.fillStyle = sh; rr(ctx, px, py, s, s, r); ctx.fill(); ctx.globalAlpha = 1;
-    }
-    // üst parlama
-    var gl = ctx.createLinearGradient(px, py, px, py + s * 0.55);
-    gl.addColorStop(0, 'rgba(255,255,255,.55)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = gl; rr(ctx, px + s * 0.1, py + s * 0.06, s * 0.8, s * 0.42, r * 0.8); ctx.fill();
-    // kenar çizgisi
-    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = Math.max(1, size * 0.025);
-    rr(ctx, px + 0.5, py + 0.5, s - 1, s - 1, r); ctx.stroke();
+    // düz gövde, altta koyu kalınlık, üstte ince açık kenar
+    ctx.fillStyle = pal.lo; rr(ctx, px, py, s, s, r); ctx.fill();
+    ctx.fillStyle = pal.hi; rr(ctx, px, py, s, s * 0.88, r); ctx.fill();
+    ctx.fillStyle = pal.base; rr(ctx, px, py + s * 0.045, s, s * 0.835, r); ctx.fill();
+    py -= s * 0.04;
     if (cell.s) drawSpecial(ctx, cell, px, py, s, t);
     else if (opts.shapes) drawGlyphs(ctx, cell.c, px + s / 2, py + s / 2 + s * 0.04, s);
     if (cell.ice) drawIce(ctx, px, py, s, r, cell.ice);
@@ -128,10 +107,9 @@
     if (cell.s === 'h' || cell.s === 'v') {
       ctx.translate(cx, cy);
       if (cell.s === 'v') ctx.rotate(Math.PI / 2);
-      var g = ctx.createLinearGradient(-s / 2, 0, s / 2, 0);
-      g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,' + (0.6 + 0.3 * pulse) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g; ctx.fillRect(-s / 2, -s * 0.08, s, s * 0.16);
-      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      ctx.globalAlpha = 0.75 + 0.25 * pulse;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(-s * 0.24, -s * 0.055, s * 0.48, s * 0.11);
+      ctx.fillStyle = '#ffffff';
       [-1, 1].forEach(function (d) {
         ctx.beginPath();
         ctx.moveTo(d * s * 0.42, 0); ctx.lineTo(d * s * 0.22, -s * 0.16); ctx.lineTo(d * s * 0.22, s * 0.16); ctx.closePath(); ctx.fill();
@@ -151,12 +129,10 @@
 
   function drawIce(ctx, px, py, s, r, layers) {
     ctx.save();
-    var g = ctx.createLinearGradient(px, py, px + s, py + s);
-    g.addColorStop(0, 'rgba(224,247,255,' + (layers > 1 ? 0.78 : 0.5) + ')');
-    g.addColorStop(1, 'rgba(125,211,252,' + (layers > 1 ? 0.62 : 0.36) + ')');
-    ctx.fillStyle = g; rr(ctx, px - s * 0.03, py - s * 0.03, s * 1.06, s * 1.06, r); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1, s * 0.035);
-    rr(ctx, px - s * 0.03, py - s * 0.03, s * 1.06, s * 1.06, r); ctx.stroke();
+    py += s * 0.04;
+    ctx.fillStyle = 'rgba(186,230,253,' + (layers > 1 ? 0.72 : 0.46) + ')'; rr(ctx, px, py, s, s, r); ctx.fill();
+    ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = Math.max(1.5, s * 0.05);
+    rr(ctx, px + ctx.lineWidth / 2, py + ctx.lineWidth / 2, s - ctx.lineWidth, s - ctx.lineWidth, r * 0.8); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = Math.max(1, s * 0.03);
     ctx.beginPath();
     ctx.moveTo(px + s * 0.18, py + s * 0.3); ctx.lineTo(px + s * 0.38, py + s * 0.14);
@@ -175,20 +151,11 @@
   }
 
   function drawStone(ctx, cell, px, py, s, r) {
-    ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = s * 0.12; ctx.shadowOffsetY = s * 0.05;
-    var g = ctx.createLinearGradient(px, py, px, py + s);
     var tough = cell.hp > 1;
-    g.addColorStop(0, tough ? '#8b8f99' : '#a8a29e'); g.addColorStop(1, tough ? '#3f434c' : '#57534e');
-    ctx.fillStyle = g;
-    ctx.beginPath();
     var pts = [[0.08, 0.2], [0.3, 0.04], [0.7, 0.06], [0.94, 0.24], [0.96, 0.72], [0.74, 0.96], [0.24, 0.94], [0.04, 0.7]];
-    pts.forEach(function (p, i) { var X = px + p[0] * s, Y = py + p[1] * s; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
-    ctx.closePath(); ctx.fill();
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = Math.max(1, s * 0.03); ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.12)';
-    ctx.beginPath(); ctx.ellipse(px + s * 0.36, py + s * 0.28, s * 0.18, s * 0.08, -0.4, 0, Math.PI * 2); ctx.fill();
+    var path = function (k) { ctx.beginPath(); pts.forEach(function (p, i) { var X = px + p[0] * s, Y = py + p[1] * s * k; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }); ctx.closePath(); };
+    ctx.fillStyle = tough ? '#3f434c' : '#57534e'; path(1); ctx.fill();
+    ctx.fillStyle = tough ? '#747985' : '#8f8984'; path(0.88); ctx.fill();
     if (tough) {
       ctx.fillStyle = 'rgba(15,23,42,.6)';
       [[0.25, 0.3], [0.75, 0.3], [0.25, 0.72], [0.75, 0.72]].forEach(function (p) { ctx.beginPath(); ctx.arc(px + p[0] * s, py + p[1] * s, s * 0.05, 0, Math.PI * 2); ctx.fill(); });
@@ -203,22 +170,12 @@
 
   function drawGem(ctx, px, py, s, t) {
     var cx = px + s / 2, cy = py + s / 2;
-    ctx.save();
-    ctx.shadowColor = 'rgba(45,212,191,.7)'; ctx.shadowBlur = s * 0.35;
-    var g = ctx.createLinearGradient(px, py, px + s, py + s);
-    g.addColorStop(0, '#99f6e4'); g.addColorStop(0.5, '#14b8a6'); g.addColorStop(1, '#0f766e');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    for (var i = 0; i < 6; i++) { var a = Math.PI / 6 + i * Math.PI / 3; var X = cx + Math.cos(a) * s * 0.44, Y = cy + Math.sin(a) * s * 0.44; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
-    ctx.closePath(); ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = 'rgba(255,255,255,.45)';
-    ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.44); ctx.lineTo(cx + s * 0.38, cy - s * 0.22); ctx.lineTo(cx, cy); ctx.lineTo(cx - s * 0.38, cy - s * 0.22); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = Math.max(1, s * 0.025);
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy + s * 0.44); ctx.moveTo(cx, cy); ctx.lineTo(cx - s * 0.38, cy + s * 0.22); ctx.moveTo(cx, cy); ctx.lineTo(cx + s * 0.38, cy + s * 0.22); ctx.stroke();
-    var tw = (Math.sin(t * 0.004) + 1) / 2;
-    ctx.fillStyle = 'rgba(255,255,255,' + tw + ')';
-    star(ctx, cx + s * 0.22, cy - s * 0.24, s * 0.1);
+    var P = function (i) { var a = -Math.PI / 2 + i * Math.PI / 3; return [cx + Math.cos(a) * s * 0.46, cy + Math.sin(a) * s * 0.46]; };
+    ['#5eead4', '#2dd4bf', '#0f766e', '#0d9488', '#14b8a6', '#99f6e4'].forEach(function (c, i) {
+      var a = P(i), b = P(i + 1); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.closePath(); ctx.fill();
+    });
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.25 * Math.sin(t * 0.004)) + ')';
+    ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.2); ctx.lineTo(cx + s * 0.17, cy - s * 0.1); ctx.lineTo(cx, cy); ctx.lineTo(cx - s * 0.17, cy - s * 0.1); ctx.closePath(); ctx.fill();
   }
 
   function star(ctx, x, y, r) {
@@ -229,51 +186,31 @@
 
   function drawPrism(ctx, px, py, s, r, t) {
     var cx = px + s / 2, cy = py + s / 2;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.shadowColor = 'rgba(255,255,255,.6)'; ctx.shadowBlur = s * 0.3;
-    var rot = t * 0.0012;
-    var g;
-    if (ctx.createConicGradient) {
-      g = ctx.createConicGradient(rot, 0, 0);
-      ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#ef4444'].forEach(function (c, i) { g.addColorStop(i / 6, c); });
-    } else {
-      g = ctx.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2);
-      ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#a855f7'].forEach(function (c, i) { g.addColorStop(i / 4, c); });
-    }
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.moveTo(0, -s * 0.48); ctx.lineTo(s * 0.44, 0); ctx.lineTo(0, s * 0.48); ctx.lineTo(-s * 0.44, 0); ctx.closePath(); ctx.fill();
+    // altı düz renk dilimi yavaşça döner, eşkenar dörtgenle kesilir
+    var dia = function () { ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.49); ctx.lineTo(cx + s * 0.45, cy); ctx.lineTo(cx, cy + s * 0.49); ctx.lineTo(cx - s * 0.45, cy); ctx.closePath(); };
+    ctx.save(); dia(); ctx.clip();
+    ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'].forEach(function (c, i) {
+      var a = t * 0.0006 + i * Math.PI / 3; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * s, cy + Math.sin(a) * s); ctx.lineTo(cx + Math.cos(a + Math.PI / 3 + 0.02) * s, cy + Math.sin(a + Math.PI / 3 + 0.02) * s); ctx.closePath(); ctx.fill();
+    });
     ctx.restore();
-    ctx.fillStyle = 'rgba(255,255,255,.55)';
-    ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.48); ctx.lineTo(cx + s * 0.2, cy - s * 0.04); ctx.lineTo(cx - s * 0.2, cy - s * 0.04); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = Math.max(1, s * 0.03);
-    ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.48); ctx.lineTo(cx + s * 0.44, cy); ctx.lineTo(cx, cy + s * 0.48); ctx.lineTo(cx - s * 0.44, cy); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(cx, cy - s * 0.17); ctx.lineTo(cx + s * 0.155, cy); ctx.lineTo(cx, cy + s * 0.17); ctx.lineTo(cx - s * 0.155, cy); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, s * 0.045); dia(); ctx.stroke();
   }
 
   // ------------------------------------------------------------------ arka plan
-  function Background(theme) { this.setTheme(theme); this.blobs = []; for (var i = 0; i < 5; i++) this.blobs.push({ x: Math.random(), y: Math.random(), r: 0.25 + Math.random() * 0.25, sx: (Math.random() - 0.5) * 0.00002, sy: (Math.random() - 0.5) * 0.00002, k: i % 3 }); }
+  /** Düz zemin; üstünde yavaşça süzülen birkaç iri, soluk blok izi. */
+  function Background(theme) { this.setTheme(theme); this.t = 0; }
   Background.prototype.setTheme = function (theme) { this.theme = THEMES[theme] || THEMES.menu; };
   Background.prototype.draw = function (ctx, w, h, dt, still) {
-    var th = this.theme;
-    var g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, th.top); g.addColorStop(1, th.bottom);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    this.blobs.forEach(function (b) {
-      if (!still) {
-        b.x += b.sx * dt; b.y += b.sy * dt;
-        if (b.x < -0.1 || b.x > 1.1) b.sx *= -1;
-        if (b.y < -0.1 || b.y > 1.1) b.sy *= -1;
-      }
-      var R = b.r * Math.max(w, h);
-      var rg = ctx.createRadialGradient(b.x * w, b.y * h, 0, b.x * w, b.y * h, R);
-      rg.addColorStop(0, hexA(th.blobs[b.k], 0.16)); rg.addColorStop(1, hexA(th.blobs[b.k], 0));
-      ctx.fillStyle = rg; ctx.fillRect(0, 0, w, h);
-    });
-    ctx.restore();
+    var th = this.theme, u = Math.max(w, h);
+    if (!still) this.t += dt;
+    ctx.fillStyle = th.bg; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = th.mark;
+    for (var i = 0; i < 5; i++) {
+      var s = u * (0.16 + (i % 3) * 0.05), x = ((i * 0.27 + this.t * 0.000004 * (1 + i % 2)) % 1.3) * w - s * 0.6, y = ((i * 0.41 + 0.08) % 1) * h - s * 0.3;
+      rr(ctx, x, y, s, s, s * 0.15); ctx.fill();
+    }
   };
-  function hexA(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
 
   // ------------------------------------------------------------------ tahta çizici
   function BoardView(canvas, opts) {
@@ -312,27 +249,39 @@
   };
   BoardView.prototype.layout = function () {
     if (!this.st) return;
-    var ins = this.insets || { top: 0, bottom: 0 };
+    var a = this.scene;
+    if (a) {
+      // menü sahnesi: tahta verilen alanı boydan boya doldurur
+      this.cs = Math.ceil(Math.max(a.w / this.st.w, a.h / this.st.h));
+      this.ox = Math.round(a.x + (a.w - this.cs * this.st.w) / 2);
+      this.oy = Math.round(a.y + (a.h - this.cs * this.st.h) / 2);
+      return;
+    }
+    var ins = this.insets || { top: 0, bottom: 0 }, left = ins.left || 0;
     var pad = Math.max(10, Math.min(this.W, this.H) * 0.03);
     var availH = this.H - ins.top - ins.bottom - pad * 2;
-    var cs = Math.floor(Math.min((this.W - pad * 2) / this.st.w, availH / this.st.h, 84));
+    var cs = Math.floor(Math.min((this.W - left - pad * 2) / this.st.w, availH / this.st.h, 84));
     this.cs = Math.max(12, cs);
-    this.ox = Math.round((this.W - this.cs * this.st.w) / 2);
+    this.ox = Math.round(Math.max((this.W - this.cs * this.st.w) / 2, left + pad + (this.W - left - pad * 2 - this.cs * this.st.w) / 2 * (left ? 0.5 : 1)));
     this.oy = Math.round(ins.top + pad + (availH - this.cs * this.st.h) / 2);
   };
   BoardView.prototype.setTheme = function (theme) { this.bg.setTheme(theme); };
-  BoardView.prototype.setInsets = function (top, bottom) { this.insets = { top: top, bottom: bottom }; this.layout(); };
+  BoardView.prototype.setInsets = function (top, bottom, left) { this.insets = { top: top, bottom: bottom, left: left || 0 }; this.layout(); };
+  BoardView.prototype.setScene = function (area) { this.scene = area; this.layout(); };
+  /** Süren canlandırmayı bırakır; eski oyunun adımları yeni tahtaya karışmaz. */
+  BoardView.prototype.halt = function () { this.anim = null; this.busy = false; this.sel = -1; this.preview = []; this.hint = null; this.showCursor = false; };
   /** Menüye dönünce tahtayı kaldırır, yalnız arka plan kalır. */
-  BoardView.prototype.clear = function () { this.st = null; this.sprites = {}; this.particles = []; this.texts = []; this.banner = null; this.beams = []; this.rings = []; };
+  BoardView.prototype.clear = function () { this.halt(); this.st = null; this.sprites = {}; this.particles = []; this.texts = []; this.banner = null; this.beams = []; this.rings = []; };
   /** Tahtayı yeniden kurar (yeni oyun). */
   BoardView.prototype.setGame = function (st) {
+    this.halt();
     this.st = st;
     this.sprites = {}; this.particles = []; this.texts = []; this.beams = []; this.rings = []; this.banner = null;
     this.sel = -1; this.hint = null; this.preview = [];
     this.layout();
     this.sync(st.cells, true);
     var self = this;
-    if (!this.reduced()) Object.keys(this.sprites).forEach(function (id) {
+    if (!this.reduced() && !this.scene) Object.keys(this.sprites).forEach(function (id) {
       var sp = self.sprites[id];
       sp.y0 = sp.y - self.st.h - 1 + (sp.y / 2); sp.t0 = self.time + sp.x * 30 + (self.st.h - sp.y) * 18; sp.dur = 520; sp.ease = 'bounce';
     });
@@ -529,8 +478,9 @@
       this.particles.push({ x: x + Math.cos(a) * this.cs * 0.4, y: y + Math.sin(a) * this.cs * 0.4, vx: -Math.sin(a) * 0.12, vy: Math.cos(a) * 0.12, pull: { x: x, y: y }, life: 0, max: 380, color: color, size: this.cs * 0.07, kind: 'dot' });
     }
   };
-  BoardView.prototype.floatText = function (text, x, y, color) { this.texts.push({ text: text, x: x, y: y, t0: this.time, dur: 900, color: color }); };
-  BoardView.prototype.say = function (text, color) { this.banner = { text: text, t0: this.time, dur: 950, color: color || '#fff' }; };
+  // Menü sahnesinde yazı çıkmaz
+  BoardView.prototype.floatText = function (text, x, y, color) { if (this.scene) return; this.texts.push({ text: text, x: x, y: y, t0: this.time, dur: 900, color: color }); };
+  BoardView.prototype.say = function (text, color) { if (this.scene) return; this.banner = { text: text, t0: this.time, dur: 950, color: color || '#fff' }; };
   /** Kutlama: kazanınca renk yağmuru. */
   BoardView.prototype.confetti = function () {
     var n = this.reduced() ? 20 : 120;
@@ -563,25 +513,22 @@
   BoardView.prototype.drawBoardBase = function (ctx) {
     var st = this.st, cs = this.cs;
     // panel
-    ctx.save();
-    ctx.fillStyle = 'rgba(10,13,20,.55)';
-    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30;
+    ctx.fillStyle = '#0b0b0d';
     for (var i = 0; i < st.cells.length; i++) {
       if (st.holes[i]) continue;
       var r = this.cellRect(i);
-      rr(ctx, r.x - 3, r.y - 3, cs + 6, cs + 6, cs * 0.28); ctx.fill();
+      rr(ctx, r.x - 5, r.y - 5, cs + 10, cs + 10, cs * 0.14); ctx.fill();
     }
-    ctx.restore();
     for (var j = 0; j < st.cells.length; j++) {
       if (st.holes[j]) continue;
       var q = this.cellRect(j);
       var x = j % st.w, y = (j / st.w) | 0;
-      ctx.fillStyle = (x + y) % 2 ? 'rgba(255,255,255,.045)' : 'rgba(255,255,255,.075)';
-      rr(ctx, q.x + 2, q.y + 2, cs - 4, cs - 4, cs * 0.2); ctx.fill();
+      ctx.fillStyle = (x + y) % 2 ? '#141417' : '#18181c';
+      rr(ctx, q.x + 1, q.y + 1, cs - 2, cs - 2, cs * 0.13); ctx.fill();
     }
     // kristal hedefi: alt kenarda ok işaretleri
     if (st.gems) {
-      ctx.fillStyle = 'rgba(94,234,212,.5)';
+      ctx.fillStyle = '#5eead4';
       for (var x2 = 0; x2 < st.w; x2++) {
         for (var y2 = st.h - 1; y2 >= 0; y2--) {
           var k = y2 * st.w + x2;
@@ -640,23 +587,21 @@
     var cs = this.cs, self = this, t = this.time;
     if (this.sel >= 0) {
       var r = this.cellRect(this.sel);
-      ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 3;
-      rr(ctx, r.x + 1, r.y + 1, cs - 2, cs - 2, cs * 0.25); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+      rr(ctx, r.x, r.y, cs, cs, cs * 0.17); ctx.stroke();
       // Karıştırılabilir komşularda sonuç renginin önizlemesi.
       this.preview.forEach(function (p) {
         var c = self.center(p.i), rad = cs * 0.17;
-        ctx.save();
-        ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 6;
         ctx.fillStyle = p.color ? (PAL[p.color] || PAL[7]).base : '#ffffff';
         ctx.beginPath(); ctx.arc(c.x + cs * 0.3, c.y - cs * 0.3, rad, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
+        ctx.strokeStyle = '#0b0b0d'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(c.x + cs * 0.3, c.y - cs * 0.3, rad + 1, 0, Math.PI * 2); ctx.stroke();
         ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.x + cs * 0.3, c.y - cs * 0.3, rad, 0, Math.PI * 2); ctx.stroke();
-        if (!p.color) { ctx.fillStyle = '#111827'; ctx.font = '700 ' + Math.round(rad * 1.3) + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', c.x + cs * 0.3, c.y - cs * 0.3); }
+        if (!p.color) { ctx.fillStyle = '#111827'; ctx.font = '700 ' + Math.round(rad * 1.3) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', c.x + cs * 0.3, c.y - cs * 0.3); }
       });
     }
     if (this.cursor >= 0 && this.showCursor) {
       var q = this.cellRect(this.cursor);
-      ctx.strokeStyle = 'rgba(250,204,21,' + (0.6 + 0.4 * Math.sin(t * 0.008)) + ')'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.7 + 0.3 * Math.sin(t * 0.008)) + ')'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
       rr(ctx, q.x + 3, q.y + 3, cs - 6, cs - 6, cs * 0.22); ctx.stroke(); ctx.setLineDash([]);
     }
   };
@@ -665,10 +610,12 @@
     this.beams = this.beams.filter(function (b) {
       var k = (t - b.t0) / b.dur; if (k >= 1) return false;
       var r = self.cellRect(b.at), cs = self.cs;
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - k;
-      var g;
-      if (b.kind === 'row') { g = ctx.createLinearGradient(0, r.y, 0, r.y + cs); ctx.fillStyle = beamGrad(g, b.color); ctx.fillRect(self.ox - 10, r.y + cs * (0.5 - 0.45 * (1 - k)), self.st.w * cs + 20, cs * 0.9 * (1 - k)); }
-      else { g = ctx.createLinearGradient(r.x, 0, r.x + cs, 0); ctx.fillStyle = beamGrad(g, b.color); ctx.fillRect(r.x + cs * (0.5 - 0.45 * (1 - k)), self.oy - 10, cs * 0.9 * (1 - k), self.st.h * cs + 20); }
+      ctx.save(); ctx.globalAlpha = 1 - k * k; var th = cs * 0.6 * (1 - k);
+      [[1, b.color], [0.45, '#ffffff']].forEach(function (l) {
+        ctx.fillStyle = l[1];
+        if (b.kind === 'row') ctx.fillRect(self.ox - 10, r.y + cs / 2 - th * l[0] / 2, self.st.w * cs + 20, th * l[0]);
+        else ctx.fillRect(r.x + cs / 2 - th * l[0] / 2, self.oy - 10, th * l[0], self.st.h * cs + 20);
+      });
       ctx.restore();
       return true;
     });
@@ -700,9 +647,9 @@
     this.texts = this.texts.filter(function (tx) {
       var k = (t - tx.t0) / tx.dur; if (k >= 1) return false;
       ctx.save(); ctx.globalAlpha = 1 - k * k;
-      ctx.font = '800 ' + Math.round(self.cs * 0.42) + 'px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.font = '700 ' + Math.round(Math.max(18, self.cs * 0.42)) + 'px ' + FONT;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,13,20,.8)';
+      ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b0b0d';
       var y = tx.y - ease.out(k) * self.cs * 0.9;
       ctx.strokeText(tx.text, tx.x, y); ctx.fillStyle = tx.color; ctx.fillText(tx.text, tx.x, y);
       ctx.restore();
@@ -712,19 +659,17 @@
       var b = this.banner, k = (t - b.t0) / b.dur;
       if (k >= 1) this.banner = null;
       else {
-        var sc = k < 0.2 ? ease.back(k / 0.2) : 1;
-        ctx.save(); ctx.globalAlpha = k > 0.75 ? 1 - (k - 0.75) / 0.25 : 1;
-        ctx.translate(this.W / 2, this.oy + this.cs * this.st.h * 0.42); ctx.scale(sc, sc);
-        ctx.font = '900 ' + Math.round(Math.min(this.W * 0.09, this.cs * 0.9)) + 'px system-ui, -apple-system, Segoe UI, sans-serif';
+        // tahtayı boydan boya kesen düz bant
+        var bw = this.cs * this.st.w + 10, fs = Math.round(Math.max(20, Math.min(bw * 0.085, 44))), bh = fs * 1.9, by = this.oy + this.cs * this.st.h * 0.42;
+        ctx.save(); ctx.globalAlpha = Math.min(1, k * 8, (1 - k) * 5);
+        ctx.fillStyle = 'rgba(11,11,13,.9)'; ctx.fillRect(this.ox - 5, by - bh / 2, bw, bh);
+        ctx.font = '700 ' + fs + 'px ' + FONT;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(10,13,20,.85)'; ctx.strokeText(b.text, 0, 0);
-        ctx.fillStyle = b.color; ctx.fillText(b.text, 0, 0);
+        ctx.fillStyle = b.color; ctx.fillText(b.text, this.ox - 5 + bw / 2, by + fs * 0.05, bw - 16);
         ctx.restore();
       }
     }
   };
-  function beamGrad(g, color) { g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, color); g.addColorStop(1, 'rgba(255,255,255,0)'); return g; }
-
   // ------------------------------------------------------------------ küçük tahta (rakip)
   function drawMini(ctx, decoded, x, y, w, h) {
     var cols = decoded.w, rows = Math.ceil(decoded.cells.length / cols);

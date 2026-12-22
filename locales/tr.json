@@ -15,11 +15,9 @@
     "campaign": "Kampanya",
     "campaignSub": "{n} seviye, 5 bölüm",
     "endless": "Sonsuz",
-    "endlessSub": "Hamleler bitene kadar",
     "daily": "Günlük bulmaca",
     "dailySub": "Bugünün tahtası herkes için aynı",
-    "versus": "İki oyuncu",
-    "versusSub": "Düello ya da çevrimiçi yarış",
+    "versus": "Birlikte oyna",
     "scores": "Skorlar",
     "achievements": "Başarımlar",
     "settings": "Ayarlar",
@@ -34,10 +32,8 @@
   },
   "map": {
     "title": "Kampanya",
-    "chapter": "Bölüm {n}",
     "locked": "Önceki bölümü bitir",
-    "level": "Seviye {n}",
-    "progress": "{have}/{max} yıldız"
+    "level": "Seviye {n}"
   },
   "chapters": {
     "atelier": {
@@ -275,7 +271,7 @@
     }
   },
   "versus": {
-    "title": "İki oyuncu",
+    "title": "Birlikte oyna",
     "duel": "Aynı cihazda düello",
     "duelText": "Aynı tahtada sırayla oynayın. Her biriniz {n} hamle yapar; patlattığınız puan sizin olur.",
     "p1": "1. oyuncu",
@@ -320,7 +316,8 @@
     "disconnected": "Bağlantı koptu",
     "reconnected": "{name} yeniden bağlandı.",
     "hostChanged": "{name} artık oda sahibi.",
-    "closed": "Oda kapatıldı."
+    "closed": "Oda kapatıldı.",
+    "done": "Bitirdi"
   },
   "toast": {
     "saved": "Kaydedildi.",

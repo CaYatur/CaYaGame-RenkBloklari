@@ -15,11 +15,9 @@
     "campaign": "Campaign",
     "campaignSub": "{n} levels, 5 chapters",
     "endless": "Endless",
-    "endlessSub": "Until the moves run out",
     "daily": "Daily puzzle",
     "dailySub": "Today's board is the same for everyone",
-    "versus": "Two players",
-    "versusSub": "Duel or online race",
+    "versus": "Play together",
     "scores": "Scores",
     "achievements": "Achievements",
     "settings": "Settings",
@@ -34,10 +32,8 @@
   },
   "map": {
     "title": "Campaign",
-    "chapter": "Chapter {n}",
     "locked": "Finish the previous chapter",
-    "level": "Level {n}",
-    "progress": "{have}/{max} stars"
+    "level": "Level {n}"
   },
   "chapters": {
     "atelier": {
@@ -275,7 +271,7 @@
     }
   },
   "versus": {
-    "title": "Two players",
+    "title": "Play together",
     "duel": "Duel on one device",
     "duelText": "Take turns on the same board. Each of you makes {n} moves; the points you burst are yours.",
     "p1": "Player 1",
@@ -320,7 +316,8 @@
     "disconnected": "Disconnected",
     "reconnected": "{name} reconnected.",
     "hostChanged": "{name} is now the host.",
-    "closed": "Room was closed."
+    "closed": "Room was closed.",
+    "done": "Finished"
   },
   "toast": {
     "saved": "Saved.",
